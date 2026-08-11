@@ -1,15 +1,35 @@
-import { prisma } from '@/lib/prisma';
+'use client';
+
 import Link from 'next/link';
+import { db } from '@/firebase/firebase';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
 
-export const revalidate = 0;
+export default function AdminOrdersPage() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export default async function AdminOrdersPage() {
-  const orders = await prisma.order.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: { address: true, user: true }
-  });
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const ordersSnap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc')));
+        const fetchedOrders = ordersSnap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setOrders(fetchedOrders);
+      } catch (error) {
+        console.error("Error fetching orders:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchOrders();
+  }, []);
 
-  const formatDate = (date: Date) => {
+  const formatDate = (timestamp: any) => {
+    if (!timestamp) return 'N/A';
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
     return new Intl.DateTimeFormat('en-IN', {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
@@ -36,31 +56,34 @@ export default async function AdminOrdersPage() {
             </tr>
           </thead>
           <tbody>
-            {orders.map(order => (
-              <tr key={order.id}>
-                <td>{order.orderNumber}</td>
-                <td>{formatDate(order.createdAt)}</td>
-                <td>{order.address?.name || order.user?.name || 'Guest'}</td>
-                <td>
-                  <span className={`badge ${order.orderStatus === 'Confirmed' || order.orderStatus === 'Shipped' || order.orderStatus === 'Delivered' ? 'badge-active' : 'badge-draft'}`}>
-                    {order.orderStatus}
-                  </span>
-                </td>
-                <td>
-                  <span className={`badge ${order.paymentStatus === 'Payment Verified' ? 'badge-active' : 'badge-draft'}`}>
-                    {order.paymentStatus}
-                  </span>
-                </td>
-                <td>₹{order.total.toFixed(2)}</td>
-                <td>
-                  <Link href={`/admin/orders/${order.id}`} className="btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>
-                    View / Edit
-                  </Link>
-                </td>
-              </tr>
-            ))}
-            {orders.length === 0 && (
+            {loading ? (
+              <tr><td colSpan={7} style={{ textAlign: 'center' }}>Loading orders...</td></tr>
+            ) : orders.length === 0 ? (
               <tr><td colSpan={7} style={{ textAlign: 'center' }}>No orders found.</td></tr>
+            ) : (
+              orders.map(order => (
+                <tr key={order.id}>
+                  <td>{order.orderNumber}</td>
+                  <td>{formatDate(order.createdAt)}</td>
+                  <td>{order.address?.name || order.user?.name || 'Guest'}</td>
+                  <td>
+                    <span className={`badge ${order.orderStatus === 'Confirmed' || order.orderStatus === 'Shipped' || order.orderStatus === 'Delivered' ? 'badge-active' : 'badge-draft'}`}>
+                      {order.orderStatus}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`badge ${order.paymentStatus === 'Payment Verified' ? 'badge-active' : 'badge-draft'}`}>
+                      {order.paymentStatus}
+                    </span>
+                  </td>
+                  <td>₹{Number(order.total).toFixed(2)}</td>
+                  <td>
+                    <Link href={`/admin/orders/${order.id}`} className="btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>
+                      View / Edit
+                    </Link>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

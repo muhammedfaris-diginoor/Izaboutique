@@ -1,0 +1,21 @@
+{
+  "auth": {
+    "authorizedDomains": ["localhost", "iza-boutique.firebaseapp.com"],
+    "providers": {
+      "anonymous": false,
+      "emailPassword": true,
+      "phone": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Iza Boutique",
+        "supportEmail": "muhammedfaris.diginoor@gmail.com"
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

@@ -1,13 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingBag, Search, Menu, User } from 'lucide-react';
+import { ShoppingBag, Search, Menu, User, LogOut } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import './header.css';
+import { useEffect, useState } from 'react';
+import { auth } from '@/firebase/firebase';
+import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 
 export default function Header() {
   const { cartCount } = useCart();
   const displayCount = cartCount > 0;
+  
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error signing out: ", error);
+    }
+  };
   
   return (
     <header className="header">
@@ -34,9 +54,17 @@ export default function Header() {
           <button className="icon-btn" aria-label="Search">
             <Search size={20} />
           </button>
-          <Link href="/auth/login" className="icon-btn" aria-label="Account">
-            <User size={20} />
-          </Link>
+          
+          {user ? (
+            <button onClick={handleLogout} className="icon-btn" aria-label="Sign Out" title="Sign Out">
+              <LogOut size={20} />
+            </button>
+          ) : (
+            <Link href="/login" className="icon-btn" aria-label="Account" title="Sign In">
+              <User size={20} />
+            </Link>
+          )}
+
           <Link href="/cart" className="icon-btn" aria-label="Cart">
             <ShoppingBag size={20} />
             {displayCount && <span className="cart-count">{cartCount}</span>}

@@ -1,20 +1,77 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
-import { updateProduct } from '../../../actions';
-import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { db } from '@/firebase/firebase';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect, use } from 'react';
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const product = await prisma.product.findUnique({
-    where: { id }
-  });
+export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const id = resolvedParams.id;
+  
+  const router = useRouter();
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  if (!product) {
-    notFound();
+  useEffect(() => {
+    fetchProduct();
+  }, [id]);
+
+  const fetchProduct = async () => {
+    try {
+      const docRef = doc(db, 'products', id);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setProduct(docSnap.data());
+      } else {
+        router.push('/admin/products');
+      }
+    } catch (error) {
+      console.error("Error fetching product:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSaving(true);
+
+    const formData = new FormData(e.currentTarget);
+    const title = formData.get('title') as string;
+    const description = formData.get('description') as string;
+    const price = parseFloat(formData.get('price') as string);
+    const category = formData.get('category') as string;
+    const stock = parseInt(formData.get('stock') as string, 10);
+    const image = formData.get('image') as string;
+
+    try {
+      await updateDoc(doc(db, 'products', id), {
+        name: title,
+        description,
+        price,
+        categoryId: category,
+        stock: isNaN(stock) ? 0 : stock,
+        images: image ? image : '', 
+      });
+      router.push('/admin/products');
+      router.refresh();
+    } catch (error) {
+      console.error("Error updating product:", error);
+      alert("Failed to update product.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading product details...</div>;
   }
 
-  const updateProductAction = updateProduct.bind(null, id);
+  if (!product) return null;
 
   return (
     <div>
@@ -27,7 +84,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
-      <form action={updateProductAction} className="admin-form-container">
+      <form onSubmit={handleSubmit} className="admin-form-container">
         <div className="admin-panel">
           <h2 className="panel-title">Basic Information</h2>
           
@@ -113,15 +170,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
                 placeholder="https://example.com/image.jpg"
                 defaultValue={product.images || ''}
               />
-              <span style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.5rem', display: 'block' }}>
-                For Phase 2, provide a direct URL to the product image.
-              </span>
             </div>
           </div>
           
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1rem' }}>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1rem' }} disabled={saving}>
             <Save size={20} />
-            Update Product
+            {saving ? 'Updating...' : 'Update Product'}
           </button>
         </div>
       </form>

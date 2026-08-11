@@ -1,22 +1,56 @@
-import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+'use client';
+
 import AddToCartForm from '@/components/AddToCartForm';
 import './product-detail.css';
+import { db } from '@/firebase/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, use } from 'react';
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const product = await prisma.product.findUnique({
-    where: { id },
-    include: { category: true }
-  });
+export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const id = resolvedParams.id;
+  const router = useRouter();
 
-  if (!product) {
-    notFound();
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProduct() {
+      try {
+        const docRef = doc(db, 'products', id);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setProduct({ id: docSnap.id, ...docSnap.data() });
+        } else {
+          router.push('/shop');
+        }
+      } catch (error) {
+        console.error("Error fetching product:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchProduct();
+  }, [id, router]);
+
+  if (loading) {
+    return (
+      <div className="container product-detail-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <p className="text-secondary">Loading product details...</p>
+      </div>
+    );
   }
+
+  if (!product) return null;
 
   let images: string[] = [];
   try {
-    images = JSON.parse(product.images);
+    if (typeof product.images === 'string' && product.images.trim().startsWith('[')) {
+      images = JSON.parse(product.images);
+    } else if (typeof product.images === 'string' && product.images.trim() !== '') {
+      images = [product.images];
+    }
   } catch (e) {
     // fallback
   }
@@ -27,7 +61,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   let presetSizes: string[] = [];
   try {
-    presetSizes = JSON.parse(product.sizes || '[]');
+    if (product.sizes) {
+      presetSizes = JSON.parse(product.sizes);
+    }
   } catch (e) {
     // fallback
   }
@@ -53,9 +89,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
         {/* Product Info & Form */}
         <div className="product-info-panel">
-          <p className="product-category">{product.category.name}</p>
+          <p className="product-category">{product.categoryId}</p>
           <h1 className="product-title">{product.name}</h1>
-          <p className="product-price-large">₹{product.price.toFixed(2)}</p>
+          <p className="product-price-large">₹{Number(product.price).toFixed(2)}</p>
           
           <div className="product-description">
             <p>{product.description || 'No description available for this product.'}</p>
@@ -67,10 +103,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               name: product.name,
               price: product.price,
               image: images[0],
-              categoryName: product.category.name
+              categoryName: product.categoryId
             }}
             presetSizes={presetSizes}
-            customSizeEnabled={product.customSizeEnabled}
+            customSizeEnabled={product.customSizeEnabled || false}
           />
         </div>
       </div>

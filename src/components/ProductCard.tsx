@@ -9,13 +9,17 @@ interface Product {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  let images = [];
-  try {
-    images = JSON.parse(product.images);
-  } catch (e) {
-    // fallback
+  let images: string[] = [];
+  if (typeof product.images === 'string') {
+    if (product.images.startsWith('[')) {
+      try {
+        images = JSON.parse(product.images);
+      } catch (e) {}
+    } else {
+      images = [product.images];
+    }
   }
-  
+
   const mainImage = images[0] || 'https://via.placeholder.com/400x500?text=No+Image';
 
   return (

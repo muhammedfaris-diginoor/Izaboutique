@@ -1,12 +1,11 @@
-'use server';
-
-import { prisma } from '@/lib/prisma';
+import { db, auth } from '@/firebase/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { CartItem, CheckoutData } from '@/context/CartContext';
 
 export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) {
   try {
-    const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-    const total = subtotal + checkoutData.deliveryCharge;
+    const subtotal = cart.reduce((acc, item) => acc + (Number(item.product.price) * item.quantity), 0);
+    const total = subtotal + Number(checkoutData.deliveryCharge);
     
     // Generate order number
     const orderNumber = 'IZA-' + Math.floor(100000 + Math.random() * 900000).toString();
@@ -30,7 +29,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       if (item.size) msg += `  Size: ${item.size}\n`;
       if (item.customMeasurements) {
         msg += `  Custom: `;
-        const { chest, waist, length, shoulder, notes } = item.customMeasurements;
+        const { chest, waist, length, shoulder, notes } = item.customMeasurements as any;
         if(chest) msg += `C:${chest} `;
         if(waist) msg += `W:${waist} `;
         if(length) msg += `L:${length} `;
@@ -43,39 +42,43 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
         productId: item.product.id,
         productName: item.product.name,
         category: item.product.categoryName,
-        size: item.size,
+        size: item.size || null,
         customMeasurements: customMeasurementsStr,
         quantity: item.quantity,
-        price: item.product.price
+        price: Number(item.product.price)
       };
     });
 
-    msg += `\n*Subtotal:* ₹${subtotal}\n`;
-    msg += `*Delivery:* ₹${checkoutData.deliveryCharge}\n`;
-    msg += `*Total:* ₹${total}\n\n`;
+    msg += `\n*Subtotal:* ₹${subtotal.toFixed(2)}\n`;
+    msg += `*Delivery:* ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n`;
+    msg += `*Total:* ₹${total.toFixed(2)}\n\n`;
     msg += `Please confirm my order and share payment details.`;
 
     const encodedMessage = encodeURIComponent(msg);
     const whatsappLink = `https://wa.me/919605737160?text=${encodedMessage}`;
 
+    // Get current user if logged in
+    const currentUser = auth.currentUser;
+    const userId = currentUser ? currentUser.uid : null;
+
     // Create Order in DB
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        subtotal,
-        deliveryMethod: checkoutData.deliveryMethod,
-        deliveryCharge: checkoutData.deliveryCharge,
-        total,
-        items: {
-          create: orderItemsData
-        },
-        address: checkoutData.address ? {
-          create: checkoutData.address
-        } : undefined
-      }
+    const orderRef = await addDoc(collection(db, 'orders'), {
+      orderNumber,
+      subtotal,
+      deliveryMethod: checkoutData.deliveryMethod,
+      deliveryCharge: Number(checkoutData.deliveryCharge),
+      total,
+      orderStatus: 'Confirmation Pending',
+      paymentStatus: 'Payment Pending',
+      whatsappStatus: 'WhatsApp Sent',
+      items: orderItemsData,
+      address: checkoutData.address || null,
+      userId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
 
-    return { success: true, orderId: order.id, whatsappLink };
+    return { success: true, orderId: orderRef.id, whatsappLink };
   } catch (error) {
     console.error('Failed to create order:', error);
     return { success: false, error: 'Failed to create order' };

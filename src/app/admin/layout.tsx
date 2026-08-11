@@ -3,13 +3,47 @@
 import Link from 'next/link';
 import { LayoutDashboard, ShoppingBag, Tags, Settings, LogOut } from 'lucide-react';
 import './admin.css';
-import { signOut } from 'next-auth/react';
+import { auth } from '@/firebase/firebase';
+import { signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push('/admin-login');
+      } else {
+        // Enforce the admin email if needed (extra security layer on frontend)
+        if (currentUser.email?.toLowerCase() !== 'izaboutique@gmail.com') {
+          signOut(auth);
+          router.push('/admin-login');
+        } else {
+          setUser(currentUser);
+          setLoading(false);
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#0D0D0D' }}>
+        <p style={{ color: '#C8A96B', fontSize: '1.25rem' }}>Authenticating Admin...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="admin-layout">
       {/* Sidebar */}
@@ -40,7 +74,10 @@ export default function AdminLayout({
             Settings
           </Link>
           <button 
-            onClick={() => signOut({ callbackUrl: '/admin-login' })}
+            onClick={async () => {
+              await signOut(auth);
+              window.location.href = '/admin-login';
+            }}
             className="admin-nav-link" 
             style={{ background: 'none', border: 'none', width: '100%', cursor: 'pointer', marginTop: 'auto' }}
           >
@@ -55,7 +92,7 @@ export default function AdminLayout({
         <header className="admin-header">
           <div></div> {/* Placeholder for search or breadcrumbs */}
           <div className="admin-user">
-            <span>Admin User</span>
+            <span>{user?.email || 'Admin User'}</span>
             <div className="admin-avatar">A</div>
           </div>
         </header>

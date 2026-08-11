@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { useCart } from '@/context/CartContext';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/firebase/firebase';
 
 interface ProductInfo {
   id: string;
@@ -28,8 +30,16 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
     notes: ''
   });
 
+  const router = useRouter();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!auth.currentUser) {
+      alert('Please log in to add products to your cart.');
+      router.push(`/login?redirect=/product/${product.id}`);
+      return;
+    }
 
     let measurements;
     if (customSizeEnabled && Object.values(customMeasurements).some(v => v !== '')) {

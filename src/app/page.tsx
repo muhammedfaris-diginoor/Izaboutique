@@ -1,15 +1,34 @@
+'use client';
+
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
 import ProductCard from '@/components/ProductCard';
 import './home.css';
+import { db } from '@/firebase/firebase';
+import { collection, getDocs, limit, query } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
 
-export const revalidate = 60;
+export default function Home() {
+  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export default async function Home() {
-  const featuredProducts = await prisma.product.findMany({
-    where: { featured: true, status: 'ACTIVE' },
-    take: 4,
-  });
+  useEffect(() => {
+    async function fetchFeaturedProducts() {
+      try {
+        const q = query(collection(db, 'products'), limit(4));
+        const querySnapshot = await getDocs(q);
+        const fetchedProducts = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setFeaturedProducts(fetchedProducts);
+      } catch (error) {
+        console.error("Error fetching featured products:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchFeaturedProducts();
+  }, []);
 
   return (
     <div className="home">
@@ -66,11 +85,14 @@ export default async function Home() {
           </div>
           
           <div className="grid grid-cols-4 gap-8">
-            {featuredProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-            {featuredProducts.length === 0 && (
-              <p className="text-secondary">No featured products available at the moment.</p>
+            {loading ? (
+              <p className="text-secondary" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>Loading featured products...</p>
+            ) : featuredProducts.length === 0 ? (
+              <p className="text-secondary" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>No featured products available at the moment.</p>
+            ) : (
+              featuredProducts.map(product => (
+                <ProductCard key={product.id} product={product} />
+              ))
             )}
           </div>
         </div>

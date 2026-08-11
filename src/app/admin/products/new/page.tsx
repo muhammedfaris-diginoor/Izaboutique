@@ -1,8 +1,48 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
-import { createProduct } from '../../actions';
+import { db } from '@/firebase/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 export default function NewProductPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const title = formData.get('title') as string;
+    const description = formData.get('description') as string;
+    const price = parseFloat(formData.get('price') as string);
+    const category = formData.get('category') as string;
+    const stock = parseInt(formData.get('stock') as string, 10);
+    const image = formData.get('image') as string;
+
+    try {
+      await addDoc(collection(db, 'products'), {
+        name: title,
+        description,
+        price,
+        categoryId: category,
+        stock: isNaN(stock) ? 0 : stock,
+        images: image ? image : '',
+        createdAt: serverTimestamp(),
+      });
+      router.push('/admin/products');
+      router.refresh();
+    } catch (error) {
+      console.error("Error adding product: ", error);
+      alert("Failed to save product.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
       <div className="header-actions">
@@ -14,7 +54,7 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      <form action={createProduct} className="admin-form-container">
+      <form onSubmit={handleSubmit} className="admin-form-container">
         <div className="admin-panel">
           <h2 className="panel-title">Basic Information</h2>
           
@@ -95,15 +135,12 @@ export default function NewProductPage() {
                 className="form-input" 
                 placeholder="https://example.com/image.jpg"
               />
-              <span style={{ fontSize: '0.8rem', color: '#888', marginTop: '0.5rem', display: 'block' }}>
-                For Phase 2, provide a direct URL to the product image.
-              </span>
             </div>
           </div>
           
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1rem' }}>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1rem' }} disabled={loading}>
             <Save size={20} />
-            Save Product
+            {loading ? 'Saving...' : 'Save Product'}
           </button>
         </div>
       </form>
