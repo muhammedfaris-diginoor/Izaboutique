@@ -1,0 +1,104 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCart } from '@/context/CartContext';
+import { createOrder } from '@/actions/order';
+import { CheckCircle } from 'lucide-react';
+
+export default function PreviewPage() {
+  const router = useRouter();
+  const { cart, cartTotal, checkoutData, clearCart } = useCart();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successData, setSuccessData] = useState<{whatsappLink: string} | null>(null);
+
+  if (cart.length === 0 && !successData) {
+    router.push('/cart');
+    return null;
+  }
+
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
+    const res = await createOrder(cart, checkoutData);
+    
+    if (res.success && res.whatsappLink) {
+      setSuccessData({ whatsappLink: res.whatsappLink });
+      clearCart();
+    } else {
+      alert('Something went wrong. Please try again.');
+      setIsSubmitting(false);
+    }
+  };
+
+  if (successData) {
+    return (
+      <div className="text-center py-8">
+        <CheckCircle size={64} className="text-accent mx-auto mb-4" />
+        <h2 className="mb-4 text-3xl">Order Generated!</h2>
+        <p className="text-secondary mb-8 max-w-md mx-auto">
+          Your order has been recorded. To complete the purchase, please confirm it via WhatsApp. We will provide payment details there.
+        </p>
+        <a 
+          href={successData.whatsappLink} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="btn-primary"
+          style={{ backgroundColor: '#25D366', color: '#fff' }}
+        >
+          Confirm on WhatsApp
+        </a>
+      </div>
+    );
+  }
+
+  const total = cartTotal + (checkoutData.deliveryCharge || 0);
+
+  return (
+    <div>
+      <h2 className="mb-4">Order Summary</h2>
+      
+      <div className="mb-6">
+        <h3 className="mb-2 text-accent">Items</h3>
+        <div className="flex flex-col gap-2">
+          {cart.map(item => (
+            <div key={item.cartId} className="flex justify-between border-b border-border pb-2">
+              <div>
+                <span className="font-semibold">{item.product.name}</span> x {item.quantity}
+                {item.size && <span className="text-secondary text-sm ml-2">(Size: {item.size})</span>}
+              </div>
+              <span>₹{(item.product.price * item.quantity).toFixed(2)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <h3 className="mb-2 text-accent">Delivery</h3>
+        <p>{checkoutData.deliveryMethod} - ₹{checkoutData.deliveryCharge.toFixed(2)}</p>
+        
+        {checkoutData.address && (
+          <div className="mt-2 text-secondary text-sm">
+            <p>{checkoutData.address.name}, {checkoutData.address.phone}</p>
+            <p>{checkoutData.address.address}</p>
+            <p>{checkoutData.address.city}, {checkoutData.address.district}</p>
+            <p>{checkoutData.address.state} - {checkoutData.address.pincode}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-border pt-4 mb-8">
+        <div className="flex justify-between font-bold text-xl">
+          <span>Total</span>
+          <span className="text-accent">₹{total.toFixed(2)}</span>
+        </div>
+      </div>
+
+      <div className="form-actions">
+        <button onClick={() => router.back()} className="btn-outline">Back</button>
+        <button onClick={handleConfirm} disabled={isSubmitting} className="btn-primary">
+          {isSubmitting ? 'Processing...' : 'Confirm Order & WhatsApp'}
+        </button>
+      </div>
+    </div>
+  );
+}

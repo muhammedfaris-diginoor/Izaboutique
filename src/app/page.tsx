@@ -1,69 +1,80 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from 'next/link';
+import { prisma } from '@/lib/prisma';
+import ProductCard from '@/components/ProductCard';
+import './home.css';
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function Home() {
+  const featuredProducts = await prisma.product.findMany({
+    where: { featured: true, status: 'ACTIVE' },
+    take: 4,
+  });
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="home">
+      {/* Hero Section */}
+      <section className="hero">
+        <div className="hero-content">
+          <h1 className="hero-title">Elegance Made for Every Beautiful Moment</h1>
+          <p className="hero-subtitle">Premium children's & traditional dresses, tailored to perfection.</p>
+          <div className="hero-actions">
+            <Link href="/shop" className="btn-primary">Shop Collection</Link>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Categories Section */}
+      <section className="categories section">
+        <div className="container">
+          <h2 className="section-title">Shop by Category</h2>
+          <div className="category-grid">
+            <Link href="/category/newborn" className="category-card">
+              <div className="category-image-wrap">
+                <img 
+                  src="https://images.unsplash.com/photo-1519689680058-324335c77eba?w=800&auto=format&fit=crop&q=60" 
+                  alt="Newborn Nooluket" 
+                  className="category-image"
+                />
+              </div>
+              <div className="category-overlay">
+                <h3 className="category-name">Newborn Nooluket</h3>
+              </div>
+            </Link>
+            <Link href="/category/traditional" className="category-card">
+              <div className="category-image-wrap">
+                <img 
+                  src="https://images.unsplash.com/photo-1621086884025-a131a4739506?w=800&auto=format&fit=crop&q=60" 
+                  alt="Traditional Dresses" 
+                  className="category-image"
+                />
+              </div>
+              <div className="category-overlay">
+                <h3 className="category-name">Traditional</h3>
+              </div>
+            </Link>
+          </div>
         </div>
-      </main>
+      </section>
+
+      {/* Featured Products */}
+      <section className="featured section bg-secondary">
+        <div className="container">
+          <div className="section-header">
+            <h2 className="section-title">Featured Pieces</h2>
+            <Link href="/shop" className="view-all-link">View All</Link>
+          </div>
+          
+          <div className="grid grid-cols-4 gap-8">
+            {featuredProducts.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+            {featuredProducts.length === 0 && (
+              <p className="text-secondary">No featured products available at the moment.</p>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

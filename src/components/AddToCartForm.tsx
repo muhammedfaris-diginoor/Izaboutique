@@ -1,0 +1,124 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useCart } from '@/context/CartContext';
+
+interface ProductInfo {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  categoryName: string;
+}
+
+interface AddToCartFormProps {
+  product: ProductInfo;
+  presetSizes: string[];
+  customSizeEnabled: boolean;
+}
+
+export default function AddToCartForm({ product, presetSizes, customSizeEnabled }: AddToCartFormProps) {
+  const { addToCart } = useCart();
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [customMeasurements, setCustomMeasurements] = useState({
+    chest: '',
+    waist: '',
+    length: '',
+    shoulder: '',
+    notes: ''
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    let measurements;
+    if (customSizeEnabled && Object.values(customMeasurements).some(v => v !== '')) {
+      measurements = {
+        chest: customMeasurements.chest ? parseFloat(customMeasurements.chest) : undefined,
+        waist: customMeasurements.waist ? parseFloat(customMeasurements.waist) : undefined,
+        length: customMeasurements.length ? parseFloat(customMeasurements.length) : undefined,
+        shoulder: customMeasurements.shoulder ? parseFloat(customMeasurements.shoulder) : undefined,
+        notes: customMeasurements.notes || undefined,
+      };
+    }
+
+    const cartId = `${product.id}-${selectedSize || 'nosize'}-${Date.now()}`;
+    
+    addToCart({
+      cartId,
+      product,
+      size: selectedSize || undefined,
+      customMeasurements: measurements,
+      quantity: 1
+    });
+
+    alert('Added to cart!');
+  };
+
+  const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setCustomMeasurements(prev => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <form className="add-to-cart-form" onSubmit={handleSubmit}>
+      {presetSizes.length > 0 && (
+        <div className="form-group">
+          <label>Select Size</label>
+          <div className="size-options">
+            {presetSizes.map(size => (
+              <label key={size} className="size-option">
+                <input 
+                  type="radio" 
+                  name="presetSize" 
+                  value={size} 
+                  checked={selectedSize === size}
+                  onChange={(e) => setSelectedSize(e.target.value)}
+                  required={!customSizeEnabled || Object.values(customMeasurements).every(v => v === '')}
+                />
+                <span className="size-label">{size}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {customSizeEnabled && (
+        <div className="custom-measurements card">
+          <h3 className="custom-measurements-title">Custom Measurements (Optional)</h3>
+          <p className="text-secondary" style={{ fontSize: '0.8rem', marginBottom: '1rem' }}>
+            Provide exact measurements for a perfect custom fit.
+          </p>
+          <div className="measurements-grid">
+            <div className="measurement-input">
+              <label htmlFor="chest">Chest (inches)</label>
+              <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 24" value={customMeasurements.chest} onChange={handleCustomChange} />
+            </div>
+            <div className="measurement-input">
+              <label htmlFor="waist">Waist (inches)</label>
+              <input type="number" id="waist" name="waist" step="0.1" min="0" placeholder="e.g. 22" value={customMeasurements.waist} onChange={handleCustomChange} />
+            </div>
+            <div className="measurement-input">
+              <label htmlFor="length">Length (inches)</label>
+              <input type="number" id="length" name="length" step="0.1" min="0" placeholder="e.g. 30" value={customMeasurements.length} onChange={handleCustomChange} />
+            </div>
+            <div className="measurement-input">
+              <label htmlFor="shoulder">Shoulder (inches)</label>
+              <input type="number" id="shoulder" name="shoulder" step="0.1" min="0" placeholder="e.g. 10" value={customMeasurements.shoulder} onChange={handleCustomChange} />
+            </div>
+          </div>
+          <div className="measurement-input" style={{ marginTop: '1rem' }}>
+            <label htmlFor="notes">Additional Notes</label>
+            <textarea id="notes" name="notes" rows={3} placeholder="Any specific requirements..." value={customMeasurements.notes} onChange={handleCustomChange}></textarea>
+          </div>
+        </div>
+      )}
+
+      <div className="form-actions">
+        <button type="submit" className="btn-primary add-to-cart-btn">
+          Add to Cart
+        </button>
+      </div>
+    </form>
+  );
+}
