@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?
+  email           String?   @unique
+  emailVerified   DateTime?
+  image           String?
+  phone           String?
+  whatsapp_number String?
+  google_id       String?
+  role            String    @default("CUSTOMER")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  accounts        Account[]
+  sessions        Session[]
+  orders          Order[]
+  addresses       Address[]
+  cartItems       CartItem[]
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  image       String?
+  status      String    @default("ACTIVE") // ACTIVE, INACTIVE
+  products    Product[]
+}
+
+model Product {
+  id                 String      @id @default(cuid())
+  name               String
+  categoryId         String
+  category           Category    @relation(fields: [categoryId], references: [id])
+  description        String?
+  price              Float
+  images             String      // JSON string of image URLs
+  colours            String?     // JSON string of colours
+  sizes              String?     // JSON string of preset sizes
+  customSizeEnabled  Boolean     @default(false)
+  stock              Int         @default(0)
+  status             String      @default("ACTIVE") // ACTIVE, INACTIVE
+  featured           Boolean     @default(false)
+  new_arrival        Boolean     @default(false)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+}
+
+model CartItem {
+  id                 String   @id @default(cuid())
+  userId             String?  // Nullable for guest carts
+  user               User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id])
+  size               String?  // Preset size selected
+  customMeasurements String?  // JSON string of custom measurements
+  quantity           Int      @default(1)
+  price              Float
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  orderNumber      String      @unique
+  userId           String?     
+  user             User?       @relation(fields: [userId], references: [id])
+  subtotal         Float
+  deliveryMethod   String      
+  deliveryCharge   Float       
+  total            Float
+  orderStatus      String      @default("Confirmation Pending") // Confirmation Pending, Confirmed, Processing, Ready for Pickup, Shipped, Delivered, Cancelled
+  paymentStatus    String      @default("Payment Pending") // Payment Pending, Payment Submitted, Payment Verified, Payment Rejected, Refunded
+  whatsappStatus   String      @default("WhatsApp Not Sent") // WhatsApp Not Sent, WhatsApp Sent, WhatsApp Replied, WhatsApp Confirmed
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  
+  items            OrderItem[]
+  address          Address?    @relation(fields: [addressId], references: [id])
+  addressId        String?
+  payments         Payment[]
+}
+
+model OrderItem {
+  id                 String   @id @default(cuid())
+  orderId            String
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id])
+  productName        String
+  category           String
+  size               String?
+  customMeasurements String?
+  quantity           Int
+  price              Float
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  name        String
+  phone       String
+  address     String
+  city        String
+  district    String
+  state       String
+  pincode     String
+  orders      Order[]
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method        String
+  amount        Float
+  transactionId String?
+  status        String   @default("Payment Pending")
+  paymentDate   DateTime @default(now())
+}
