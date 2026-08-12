@@ -147,40 +147,42 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
 
       <div className="card mt-8" style={{ padding: '2rem' }}>
         <h2 className="mb-4 text-accent">Order Items</h2>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Size / Custom</th>
-              <th>Price</th>
-              <th>Qty</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.items && order.items.map((item: any, index: number) => (
-              <tr key={item.id || index}>
-                <td>{item.productName}</td>
-                <td>{item.category}</td>
-                <td>
-                  {item.size ? <div>Size: {item.size}</div> : null}
-                  {item.customMeasurements && (
-                    <pre style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      {typeof item.customMeasurements === 'string' 
-                        ? JSON.stringify(JSON.parse(item.customMeasurements), null, 2)
-                        : JSON.stringify(item.customMeasurements, null, 2)}
-                    </pre>
-                  )}
-                  {!item.size && !item.customMeasurements && '-'}
-                </td>
-                <td>₹{Number(item.price).toFixed(2)}</td>
-                <td>{item.quantity}</td>
-                <td>₹{(Number(item.price) * (item.quantity || 1)).toFixed(2)}</td>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Size / Custom</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {order.items && order.items.map((item: any, index: number) => (
+                <tr key={item.id || index}>
+                  <td>{item.productName}</td>
+                  <td>{item.category}</td>
+                  <td>
+                    {item.size ? <div>Size: {item.size}</div> : null}
+                    {item.customMeasurements && (
+                      <pre style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                        {typeof item.customMeasurements === 'string' 
+                          ? JSON.stringify(JSON.parse(item.customMeasurements), null, 2)
+                          : JSON.stringify(item.customMeasurements, null, 2)}
+                      </pre>
+                    )}
+                    {!item.size && !item.customMeasurements && '-'}
+                  </td>
+                  <td>₹{Number(item.price).toFixed(2)}</td>
+                  <td>{item.quantity}</td>
+                  <td>₹{(Number(item.price) * (item.quantity || 1)).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
