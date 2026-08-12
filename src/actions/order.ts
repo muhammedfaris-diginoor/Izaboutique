@@ -1,5 +1,5 @@
 import { db, auth } from '@/firebase/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { CartItem, CheckoutData } from '@/context/CartContext';
 
 export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) {
@@ -29,11 +29,13 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       if (item.size) msg += `  Size: ${item.size}\n`;
       if (item.customMeasurements) {
         msg += `  Custom: `;
-        const { chest, waist, length, shoulder, notes } = item.customMeasurements as any;
+        const { chest, waist, length, shoulder, topLength, dhotiLength, notes } = item.customMeasurements as any;
         if(chest) msg += `C:${chest} `;
         if(waist) msg += `W:${waist} `;
         if(length) msg += `L:${length} `;
         if(shoulder) msg += `S:${shoulder} `;
+        if(topLength) msg += `Top:${topLength} `;
+        if(dhotiLength) msg += `Dhoti:${dhotiLength} `;
         if(notes) msg += `Notes: ${notes}`;
         msg += `\n`;
       }
@@ -77,6 +79,29 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     });
+
+    // Decrement stock for each item
+    for (const item of cart) {
+      if (item.product.id) {
+        try {
+          const productRef = doc(db, 'products', item.product.id);
+          const productSnap = await getDoc(productRef);
+          
+          if (productSnap.exists()) {
+            const currentStock = productSnap.data().stock || 0;
+            const newStock = Math.max(0, currentStock - item.quantity);
+            
+            await updateDoc(productRef, {
+              stock: newStock,
+              isAvailable: newStock > 0 ? (productSnap.data().isAvailable !== false) : false
+            });
+          }
+        } catch (stockError) {
+          console.error(`Failed to update stock for product ${item.product.id}`, stockError);
+          // Non-blocking: continue even if one stock update fails
+        }
+      }
+    }
 
     return { success: true, orderId: orderRef.id, whatsappLink };
   } catch (error) {

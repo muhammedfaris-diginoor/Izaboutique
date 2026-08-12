@@ -48,6 +48,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     const stock = parseInt(formData.get('stock') as string, 10);
     const image = formData.get('image') as string;
 
+    const isAvailable = formData.get('isAvailable') === 'on';
+
     try {
       await updateDoc(doc(db, 'products', id), {
         name: title,
@@ -55,6 +57,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         price,
         categoryId: category,
         stock: isNaN(stock) ? 0 : stock,
+        isAvailable,
         images: image ? image : '', 
       });
       router.push('/admin/products');
@@ -145,6 +148,17 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 defaultValue={product.stock}
                 required 
               />
+            </div>
+
+            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+              <input 
+                type="checkbox" 
+                id="isAvailable" 
+                name="isAvailable" 
+                defaultChecked={product.isAvailable !== false}
+                style={{ width: '1.2rem', height: '1.2rem' }}
+              />
+              <label htmlFor="isAvailable" className="form-label" style={{ marginBottom: 0 }}>Available for Purchase</label>
             </div>
           </div>
 

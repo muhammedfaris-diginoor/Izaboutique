@@ -23,6 +23,8 @@ export default function NewProductPage() {
     const stock = parseInt(formData.get('stock') as string, 10);
     const image = formData.get('image') as string;
 
+    const isAvailable = formData.get('isAvailable') === 'on';
+
     try {
       await addDoc(collection(db, 'products'), {
         name: title,
@@ -30,6 +32,7 @@ export default function NewProductPage() {
         price,
         categoryId: category,
         stock: isNaN(stock) ? 0 : stock,
+        isAvailable,
         images: image ? image : '',
         createdAt: serverTimestamp(),
       });
@@ -111,6 +114,17 @@ export default function NewProductPage() {
                 placeholder="0"
                 required 
               />
+            </div>
+
+            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+              <input 
+                type="checkbox" 
+                id="isAvailable" 
+                name="isAvailable" 
+                defaultChecked
+                style={{ width: '1.2rem', height: '1.2rem' }}
+              />
+              <label htmlFor="isAvailable" className="form-label" style={{ marginBottom: 0 }}>Available for Purchase</label>
             </div>
           </div>
 

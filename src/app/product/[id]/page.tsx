@@ -102,17 +102,23 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <p>{product.description || 'No description available for this product.'}</p>
           </div>
 
-          <AddToCartForm 
-            product={{
-              id: product.id,
-              name: product.name,
-              price: product.price,
-              image: images[0],
-              categoryName: product.categoryId
-            }}
-            presetSizes={presetSizes}
-            customSizeEnabled={product.customSizeEnabled || false}
-          />
+          {(product.isAvailable === false || (product.stock !== undefined && product.stock <= 0)) ? (
+            <div className="out-of-stock-alert" style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', textAlign: 'center', fontWeight: 'bold' }}>
+              Currently Out of Stock
+            </div>
+          ) : (
+            <AddToCartForm 
+              product={{
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image: images[0],
+                categoryName: product.categoryId
+              }}
+              presetSizes={presetSizes}
+              customSizeEnabled={product.customSizeEnabled || false}
+            />
+          )}
         </div>
       </div>
     </div>
