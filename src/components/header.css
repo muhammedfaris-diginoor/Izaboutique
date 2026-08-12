@@ -43,16 +43,30 @@
 
 .logo {
   font-family: var(--font-serif);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
   color: var(--accent);
   white-space: nowrap;
 }
 
+.nav-brand-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.nav-brand-text {
+  font-size: 1.1rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
 @media (min-width: 768px) {
-  .logo {
+  .nav-brand-logo {
+    height: 40px;
+  }
+  .nav-brand-text {
     font-size: 1.5rem;
+    letter-spacing: 2px;
   }
 }
 

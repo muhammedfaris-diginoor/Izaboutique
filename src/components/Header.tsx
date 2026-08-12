@@ -51,8 +51,8 @@ export default function Header() {
         
         <div className="header-center">
           <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', textDecoration: 'none' }}>
-            <img src="/brand-logo.jpg" alt="Logo" style={{ height: '40px', width: 'auto', objectFit: 'contain', borderRadius: '4px' }} />
-            <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--accent)', letterSpacing: '2px' }}>IZA BOUTIQUE</span>
+            <img src="/brand-logo.jpg" alt="Logo" className="nav-brand-logo" />
+            <span className="nav-brand-text">IZA BOUTIQUE</span>
           </Link>
         </div>
 
