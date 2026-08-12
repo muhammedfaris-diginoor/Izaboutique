@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Instagram, Facebook, AtSign, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import './footer.css';
 
 export default function Footer() {
@@ -12,10 +12,16 @@ export default function Footer() {
             <p className="footer-desc">
               Elegance Made for Every Beautiful Moment. Premium children's and traditional dresses boutique in Calicut, Kerala.
             </p>
-            <div className="social-links">
-              <a href="https://www.instagram.com/iza_boutique_calicut?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram"><Instagram size={20} /></a>
-              <a href="https://www.threads.com/@iza_boutique_calicut?xmt=AQG0fQLpTyY-7tPKiNgQbXfUY977f3avnx1dNRWTJsym1xk" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Threads"><AtSign size={20} /></a>
-              <a href="https://www.facebook.com/people/Iza-Boutique-Calicut/61592735573078/#" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Facebook"><Facebook size={20} /></a>
+            <div className="social-links" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <a href="https://www.instagram.com/iza_boutique_calicut?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram">
+                <img src="/instagram.png" alt="Instagram" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+              </a>
+              <a href="https://www.threads.com/@iza_boutique_calicut?xmt=AQG0fQLpTyY-7tPKiNgQbXfUY977f3avnx1dNRWTJsym1xk" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Threads">
+                <img src="/threads.png" alt="Threads" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+              </a>
+              <a href="https://www.facebook.com/people/Iza-Boutique-Calicut/61592735573078/#" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Facebook">
+                <img src="/facebook.png" alt="Facebook" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+              </a>
             </div>
           </div>
           
