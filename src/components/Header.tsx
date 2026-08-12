@@ -61,9 +61,14 @@ export default function Header() {
           </button>
           
           {user ? (
-            <button onClick={handleLogout} className="icon-btn" aria-label="Sign Out" title="Sign Out">
-              <LogOut size={20} />
-            </button>
+            <>
+              <Link href="/account/orders" className="icon-btn" aria-label="My Orders" title="My Orders">
+                <User size={20} />
+              </Link>
+              <button onClick={handleLogout} className="icon-btn" aria-label="Sign Out" title="Sign Out">
+                <LogOut size={20} />
+              </button>
+            </>
           ) : (
             <Link href="/login" className="icon-btn" aria-label="Account" title="Sign In">
               <User size={20} />
