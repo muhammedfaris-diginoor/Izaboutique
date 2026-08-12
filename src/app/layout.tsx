@@ -10,6 +10,9 @@ const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-serif'
 export const metadata: Metadata = {
   title: 'IZA BOUTIQUE | Elegance Made for Every Beautiful Moment',
   description: 'Premium children\'s and traditional dresses boutique in Calicut, Kerala.',
+  icons: {
+    icon: '/brand-logo.jpg',
+  },
 };
 
 export default function RootLayout({
