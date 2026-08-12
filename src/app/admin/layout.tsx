@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LayoutDashboard, ShoppingBag, Tags, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Tags, Settings, LogOut, Menu, X } from 'lucide-react';
 import './admin.css';
 import { auth } from '@/firebase/firebase';
 import { signOut, onAuthStateChanged, User } from 'firebase/auth';
@@ -15,6 +15,7 @@ export default function AdminLayout({
 }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -46,34 +47,42 @@ export default function AdminLayout({
 
   return (
     <div className="admin-layout">
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="admin-sidebar-overlay" 
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="admin-sidebar">
-        <Link href="/admin" className="admin-brand">
+      <aside className={`admin-sidebar ${isSidebarOpen ? 'open' : ''}`}>
+        <Link href="/admin" className="admin-brand" onClick={() => setIsSidebarOpen(false)}>
           <ShoppingBag className="admin-brand-icon" size={28} />
           <span>Iza Admin</span>
         </Link>
         
         <nav className="admin-nav">
-          <Link href="/" className="admin-nav-link" style={{ marginBottom: '1rem', borderBottom: '1px solid #333', paddingBottom: '1rem', borderRadius: 0 }}>
+          <Link href="/" className="admin-nav-link" onClick={() => setIsSidebarOpen(false)} style={{ marginBottom: '1rem', borderBottom: '1px solid #333', paddingBottom: '1rem', borderRadius: 0 }}>
             <span style={{ fontSize: '1.2rem', marginRight: '0.5rem' }}>←</span>
             Back to Store
           </Link>
-          <Link href="/admin" className="admin-nav-link">
+          <Link href="/admin" className="admin-nav-link" onClick={() => setIsSidebarOpen(false)}>
             <LayoutDashboard size={20} />
             Dashboard
           </Link>
-          <Link href="/admin/products" className="admin-nav-link">
+          <Link href="/admin/products" className="admin-nav-link" onClick={() => setIsSidebarOpen(false)}>
             <ShoppingBag size={20} />
             Products
           </Link>
-          <Link href="/admin/categories" className="admin-nav-link">
+          <Link href="/admin/categories" className="admin-nav-link" onClick={() => setIsSidebarOpen(false)}>
             <Tags size={20} />
             Categories
           </Link>
           
           <div style={{ flex: 1 }}></div>
           
-          <Link href="/admin/settings" className="admin-nav-link">
+          <Link href="/admin/settings" className="admin-nav-link" onClick={() => setIsSidebarOpen(false)}>
             <Settings size={20} />
             Settings
           </Link>
@@ -94,7 +103,12 @@ export default function AdminLayout({
       {/* Main Content */}
       <main className="admin-main">
         <header className="admin-header">
-          <div></div> {/* Placeholder for search or breadcrumbs */}
+          <button 
+            className="admin-mobile-menu-btn" 
+            onClick={() => setIsSidebarOpen(true)}
+          >
+            <Menu size={24} />
+          </button>
           <div className="admin-user">
             <span>{user?.email || 'Admin User'}</span>
             <div className="admin-avatar">A</div>

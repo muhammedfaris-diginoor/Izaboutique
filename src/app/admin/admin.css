@@ -15,18 +15,40 @@
 }
 
 .admin-sidebar {
-  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  width: 280px;
   background-color: #121212;
   border-right: 1px solid #222;
   display: flex;
   flex-direction: column;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.admin-sidebar.open {
+  transform: translateX(0);
+}
+
+.admin-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 40;
 }
 
 @media (min-width: 768px) {
   .admin-sidebar {
-    width: 280px;
+    position: static;
+    transform: translateX(0);
     padding: 2rem 1.5rem;
+  }
+  .admin-sidebar-overlay {
+    display: none;
   }
 }
 
@@ -82,28 +104,36 @@
 }
 
 .admin-header {
-  height: auto;
-  min-height: 80px;
+  height: 60px;
   background-color: rgba(18, 18, 18, 0.8);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid #222;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1rem;
-  gap: 1rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
-@media (min-width: 640px) {
+.admin-mobile-menu-btn {
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+}
+
+@media (min-width: 768px) {
   .admin-header {
     height: 80px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
     padding: 0 2.5rem;
+  }
+  .admin-mobile-menu-btn {
+    display: none;
   }
 }
 
