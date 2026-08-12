@@ -13,6 +13,7 @@ import {
   signInWithPhoneNumber,
   ConfirmationResult
 } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 
 
@@ -43,7 +44,9 @@ function LoginForm() {
 
     try {
       if (mode === 'signup') {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const result = await createUserWithEmailAndPassword(auth, email, password);
+        const userRef = doc(db, 'users', result.user.uid);
+        await setDoc(userRef, { email: result.user.email, createdAt: new Date().toISOString() }, { merge: true });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
@@ -61,7 +64,20 @@ function LoginForm() {
     setErrorMsg('');
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      
+      // Auto-register user details in Firestore if they don't exist
+      const userRef = doc(db, 'users', result.user.uid);
+      const userSnap = await getDoc(userRef);
+      if (!userSnap.exists()) {
+        await setDoc(userRef, {
+          name: result.user.displayName || '',
+          email: result.user.email || '',
+          phone: result.user.phoneNumber || '',
+          createdAt: new Date().toISOString()
+        }, { merge: true });
+      }
+
       router.push(redirectUrl);
     } catch (error: any) {
       console.error(error);
