@@ -98,6 +98,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <h1 className="product-title">{product.name}</h1>
           <p className="product-price-large">₹{Number(product.price).toFixed(2)}</p>
           
+          {(product.stock !== undefined && product.stock > 0) && (
+            <p className="product-stock" style={{ color: '#059669', fontWeight: 600, marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ display: 'inline-block', width: '8px', height: '8px', backgroundColor: '#10b981', borderRadius: '50%' }}></span>
+              {product.stock} {product.stock === 1 ? 'unit' : 'units'} available in stock
+            </p>
+          )}
+          
           <div className="product-description">
             <p>{product.description || 'No description available for this product.'}</p>
           </div>
