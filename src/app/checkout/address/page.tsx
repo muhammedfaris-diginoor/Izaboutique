@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
+import { db, auth } from '@/firebase/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
 
 export default function AddressPage() {
   const router = useRouter();
@@ -27,6 +30,35 @@ export default function AddressPage() {
     state: checkoutData.address?.state || '',
     pincode: checkoutData.address?.pincode || '',
   });
+
+  useEffect(() => {
+    // Only fetch profile if the form is mostly empty (i.e. not already filled by cart context)
+    if (!checkoutData.address?.name) {
+      const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        if (currentUser) {
+          try {
+            const docRef = doc(db, 'users', currentUser.uid);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+              const profileData = docSnap.data();
+              setFormData(prev => ({
+                name: prev.name || profileData.name || '',
+                phone: prev.phone || profileData.phone || '',
+                address: prev.address || profileData.address || '',
+                city: prev.city || profileData.city || '',
+                district: prev.district || profileData.district || '',
+                state: prev.state || profileData.state || '',
+                pincode: prev.pincode || profileData.pincode || ''
+              }));
+            }
+          } catch (error) {
+            console.error("Error fetching profile:", error);
+          }
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [checkoutData.address]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
