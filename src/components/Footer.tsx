@@ -50,11 +50,11 @@ export default function Footer() {
             <ul className="footer-contact">
               <li>
                 <MapPin size={18} className="contact-icon" />
-                <span>Kurungottummal, Perumanna, Kozhikode - 673019</span>
+                <span>Perumanna, Kozhikode - 673019</span>
               </li>
               <li>
                 <Phone size={18} className="contact-icon" />
-                <span>+91 12345 67890</span>
+                <span>+91 96057 37160</span>
               </li>
               <li>
                 <Mail size={18} className="contact-icon" />
