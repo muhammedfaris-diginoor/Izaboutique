@@ -90,18 +90,19 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
   return (
     <form className="add-to-cart-form" onSubmit={handleSubmit}>
       {presetSizes.length > 0 && customSizeEnabled && (
-        <div className="form-group size-mode-toggle" style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--card-bg)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 500 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--card-bg)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '0.75rem', cursor: 'pointer', fontWeight: 500, margin: 0 }}>
             <input 
               type="radio" 
               name="sizeMode" 
               value="preset" 
               checked={sizeMode === 'preset'}
               onChange={() => setSizeMode('preset')}
+              style={{ margin: 0 }}
             />
             <span>Standard Size</span>
           </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 500 }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '0.75rem', cursor: 'pointer', fontWeight: 500, margin: 0 }}>
             <input 
               type="radio" 
               name="sizeMode" 
@@ -111,6 +112,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
                 setSizeMode('custom');
                 setSelectedSize(''); // clear selected size
               }}
+              style={{ margin: 0 }}
             />
             <span>Custom Measurements</span>
           </label>
