@@ -54,6 +54,10 @@ export default function AdminLayout({
         </Link>
         
         <nav className="admin-nav">
+          <Link href="/" className="admin-nav-link" style={{ marginBottom: '1rem', borderBottom: '1px solid #333', paddingBottom: '1rem', borderRadius: 0 }}>
+            <span style={{ fontSize: '1.2rem', marginRight: '0.5rem' }}>←</span>
+            Back to Store
+          </Link>
           <Link href="/admin" className="admin-nav-link">
             <LayoutDashboard size={20} />
             Dashboard
