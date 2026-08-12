@@ -92,32 +92,26 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
   return (
     <form className="add-to-cart-form" onSubmit={handleSubmit}>
       {presetSizes.length > 0 && customSizeEnabled && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--card-bg)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '0.75rem', cursor: 'pointer', fontWeight: 500, margin: 0 }}>
-            <input 
-              type="radio" 
-              name="sizeMode" 
-              value="preset" 
-              checked={sizeMode === 'preset'}
-              onChange={() => setSizeMode('preset')}
-              style={{ margin: 0 }}
-            />
-            <span>Standard Size</span>
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '0.75rem', cursor: 'pointer', fontWeight: 500, margin: 0 }}>
-            <input 
-              type="radio" 
-              name="sizeMode" 
-              value="custom" 
-              checked={sizeMode === 'custom'}
-              onChange={() => {
-                setSizeMode('custom');
-                setSelectedSize(''); // clear selected size
-              }}
-              style={{ margin: 0 }}
-            />
-            <span>Custom Measurements</span>
-          </label>
+        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+          <button 
+            type="button" 
+            className={sizeMode === 'preset' ? 'btn-primary' : 'btn-outline'} 
+            style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600 }}
+            onClick={() => setSizeMode('preset')}
+          >
+            Standard Size
+          </button>
+          <button 
+            type="button" 
+            className={sizeMode === 'custom' ? 'btn-primary' : 'btn-outline'} 
+            style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600 }}
+            onClick={() => {
+              setSizeMode('custom');
+              setSelectedSize(''); // clear selected size
+            }}
+          >
+            Custom Measurements
+          </button>
         </div>
       )}
 
