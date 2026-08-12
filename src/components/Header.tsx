@@ -13,6 +13,7 @@ export default function Header() {
   const displayCount = cartCount > 0;
   
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -33,7 +34,11 @@ export default function Header() {
     <header className="header">
       <div className="container header-container">
         <div className="header-left">
-          <button className="mobile-menu-btn" aria-label="Menu">
+          <button 
+            className="mobile-menu-btn" 
+            aria-label="Menu"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
             <Menu size={24} />
           </button>
           <nav className="nav-links">
@@ -70,6 +75,13 @@ export default function Header() {
             {displayCount && <span className="cart-count">{cartCount}</span>}
           </Link>
         </div>
+      </div>
+
+      <div className={`mobile-nav-overlay ${isMobileMenuOpen ? 'open' : ''}`}>
+        <Link href="/" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Home</Link>
+        <Link href="/shop" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Shop</Link>
+        <Link href="/category/newborn" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Newborn</Link>
+        <Link href="/category/traditional" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Traditional</Link>
       </div>
     </header>
   );
