@@ -81,7 +81,7 @@ function LoginForm() {
       router.push(redirectUrl);
     } catch (error: any) {
       console.error(error);
-      setErrorMsg('Google Sign-In failed.');
+      setErrorMsg(error.message || 'Google Sign-In failed.');
     } finally {
       setLoading(false);
     }
