@@ -1,0 +1,64 @@
+.account-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 70vh;
+}
+
+.account-sidebar {
+  width: 100%;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.account-sidebar-title {
+  font-size: 1.25rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+
+.account-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.account-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.account-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--accent);
+}
+
+.account-nav-link.active {
+  background-color: rgba(200, 169, 107, 0.1);
+  color: var(--accent);
+  border-left: 3px solid var(--accent);
+}
+
+.account-main {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .account-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .account-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+  }
+}

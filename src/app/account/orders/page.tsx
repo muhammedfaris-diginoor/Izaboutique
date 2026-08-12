@@ -103,6 +103,14 @@ export default function MyOrdersPage() {
                 <div>
                   <h2 style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>Order {order.orderNumber}</h2>
                   <p className="text-secondary" style={{ fontSize: '0.875rem' }}>Placed on {formatDate(order.createdAt)}</p>
+                  {order.orderStatus === 'Confirmation Pending' && (
+                    <Link 
+                      href={`/account/orders/edit/${order.id}`} 
+                      style={{ display: 'inline-block', marginTop: '0.5rem', color: 'var(--background)', backgroundColor: 'var(--accent)', padding: '0.25rem 0.75rem', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 500 }}
+                    >
+                      Edit Order Details
+                    </Link>
+                  )}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <p style={{ fontWeight: 'bold', fontSize: '1.25rem', color: 'var(--accent)' }}>₹{Number(order.total).toFixed(2)}</p>
