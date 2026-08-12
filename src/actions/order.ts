@@ -1,5 +1,5 @@
 import { db, auth } from '@/firebase/firebase';
-import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc, runTransaction } from 'firebase/firestore';
 import { CartItem, CheckoutData } from '@/context/CartContext';
 
 export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) {
@@ -7,8 +7,25 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     const subtotal = cart.reduce((acc, item) => acc + (Number(item.product.price) * item.quantity), 0);
     const total = subtotal + Number(checkoutData.deliveryCharge);
     
-    // Generate order number
-    const orderNumber = 'IZA-' + Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate order number via transaction
+    const counterRef = doc(db, 'metadata', 'orderCounter');
+    const orderSequence = await runTransaction(db, async (transaction) => {
+      const counterDoc = await transaction.get(counterRef);
+      let newCount = 1400; // Default start value
+      if (counterDoc.exists()) {
+        newCount = (counterDoc.data().count || 1400) + 1;
+        transaction.update(counterRef, { count: newCount });
+      } else {
+        transaction.set(counterRef, { count: newCount });
+      }
+      return newCount;
+    });
+
+    const today = new Date();
+    const dateStr = today.getFullYear().toString() + 
+                   (today.getMonth() + 1).toString().padStart(2, '0') + 
+                   today.getDate().toString().padStart(2, '0');
+    const orderNumber = `IZA-${dateStr}-${orderSequence}`;
 
     // Calculate WhatsApp Message
     let msg = `*New Order: ${orderNumber}*\n\n`;
