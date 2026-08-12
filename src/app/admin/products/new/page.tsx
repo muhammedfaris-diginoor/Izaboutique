@@ -143,11 +143,11 @@ export default function NewProductPage() {
             <div className="form-group">
               <label htmlFor="image" className="form-label">Image URL</label>
               <input 
-                type="url" 
+                type="text" 
                 id="image" 
                 name="image" 
                 className="form-input" 
-                placeholder="https://example.com/image.jpg"
+                placeholder="https://example.com/image.jpg or /image.jpg"
               />
             </div>
           </div>
