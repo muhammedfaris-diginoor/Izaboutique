@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShoppingBag, Eye, EyeOff } from 'lucide-react';
 import { auth } from '@/firebase/firebase';
@@ -9,6 +9,8 @@ import {
   createUserWithEmailAndPassword, 
   GoogleAuthProvider, 
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   RecaptchaVerifier,
   signInWithPhoneNumber,
   ConfirmationResult
@@ -32,6 +34,32 @@ function LoginForm() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+
+  useEffect(() => {
+    // Check for redirect result on mount (for mobile devices where popup is blocked)
+    const checkRedirect = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result && result.user) {
+          const userRef = doc(db, 'users', result.user.uid);
+          const userSnap = await getDoc(userRef);
+          if (!userSnap.exists()) {
+            await setDoc(userRef, {
+              name: result.user.displayName || '',
+              email: result.user.email || '',
+              phone: result.user.phoneNumber || '',
+              createdAt: new Date().toISOString()
+            }, { merge: true });
+          }
+          router.push(redirectUrl);
+        }
+      } catch (error: any) {
+        console.error("Redirect sign-in error:", error);
+        setErrorMsg(error.message || 'Google Sign-In failed.');
+      }
+    };
+    checkRedirect();
+  }, [router, redirectUrl]);
 
   const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -80,10 +108,19 @@ function LoginForm() {
 
       router.push(redirectUrl);
     } catch (error: any) {
-      console.error(error);
-      setErrorMsg(error.message || 'Google Sign-In failed.');
-    } finally {
-      setLoading(false);
+      if (error.code === 'auth/popup-blocked') {
+        // Fallback to redirect if popup is blocked (common on mobile browsers)
+        const provider = new GoogleAuthProvider();
+        signInWithRedirect(auth, provider).catch(err => {
+          console.error(err);
+          setErrorMsg(err.message || 'Google Sign-In failed.');
+          setLoading(false);
+        });
+      } else {
+        console.error(error);
+        setErrorMsg(error.message || 'Google Sign-In failed.');
+        setLoading(false);
+      }
     }
   };
 
