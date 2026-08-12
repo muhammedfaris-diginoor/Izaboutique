@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 
@@ -15,10 +15,13 @@ export default function DeliveryPage() {
   const { checkoutData, updateCheckoutData, cart } = useCart();
   const [selected, setSelected] = useState(checkoutData.deliveryMethod || 'dtdc');
 
-  if (cart.length === 0) {
-    router.push('/cart');
-    return null;
-  }
+  useEffect(() => {
+    if (cart.length === 0) {
+      router.replace('/cart');
+    }
+  }, [cart, router]);
+
+  if (cart.length === 0) return null;
 
   const handleNext = () => {
     const option = DELIVERY_OPTIONS.find(o => o.id === selected);

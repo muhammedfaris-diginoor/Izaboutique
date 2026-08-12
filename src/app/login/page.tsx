@@ -14,7 +14,10 @@ import {
   ConfirmationResult
 } from 'firebase/auth';
 
-export default function CustomerLoginPage() {
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect') || '/';
@@ -70,7 +73,7 @@ export default function CustomerLoginPage() {
   };
 
   const setupRecaptcha = () => {
-    if (!(window as any).recaptchaVerifier) {
+    if (typeof window !== 'undefined' && !(window as any).recaptchaVerifier) {
       (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible'
       });
@@ -261,5 +264,13 @@ export default function CustomerLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CustomerLoginPage() {
+  return (
+    <Suspense fallback={<div className="container py-8 text-center">Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

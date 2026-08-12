@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { createOrder } from '@/actions/order';
@@ -12,10 +12,13 @@ export default function PreviewPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successData, setSuccessData] = useState<{whatsappLink: string} | null>(null);
 
-  if (cart.length === 0 && !successData) {
-    router.push('/cart');
-    return null;
-  }
+  useEffect(() => {
+    if (cart.length === 0 && !successData) {
+      router.replace('/cart');
+    }
+  }, [cart, successData, router]);
+
+  if (cart.length === 0 && !successData) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
