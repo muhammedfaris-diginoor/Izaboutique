@@ -10,7 +10,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
+  height: 60px;
+}
+
+@media (min-width: 768px) {
+  .header-container {
+    height: 80px;
+  }
 }
 
 .header-left, .header-right {
@@ -21,7 +27,13 @@
 
 .header-right {
   justify-content: flex-end;
-  gap: 1.5rem;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .header-right {
+    gap: 1.5rem;
+  }
 }
 
 .header-center {

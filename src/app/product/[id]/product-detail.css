@@ -1,5 +1,11 @@
 .product-detail-container {
-  padding: 4rem 1.5rem;
+  padding: 2rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .product-detail-container {
+    padding: 4rem 1.5rem;
+  }
 }
 
 .product-grid {
@@ -76,10 +82,16 @@
 }
 
 .product-title {
-  font-size: 2.5rem;
+  font-size: 2rem;
   color: var(--text-primary);
   margin-bottom: 1rem;
   line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+  .product-title {
+    font-size: 2.5rem;
+  }
 }
 
 .product-price-large {

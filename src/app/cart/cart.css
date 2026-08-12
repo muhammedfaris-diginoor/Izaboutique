@@ -1,19 +1,31 @@
 .cart-empty {
-  padding: 8rem 1.5rem;
+  padding: 4rem 1rem;
   text-align: center;
   min-height: 60vh;
 }
 
 .cart-page {
-  padding: 4rem 1.5rem;
+  padding: 2rem 1rem;
   min-height: 60vh;
 }
 
+@media (min-width: 640px) {
+  .cart-empty { padding: 8rem 1.5rem; }
+  .cart-page { padding: 4rem 1.5rem; }
+}
+
 .cart-title {
-  font-size: 2.5rem;
+  font-size: 2rem;
   color: var(--text-primary);
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   text-align: center;
+}
+
+@media (min-width: 640px) {
+  .cart-title {
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+  }
 }
 
 .cart-layout {
@@ -154,10 +166,17 @@
 }
 
 .cart-summary {
-  padding: 2rem;
+  padding: 1.5rem;
   height: fit-content;
-  position: sticky;
-  top: 100px;
+  position: static;
+}
+
+@media (min-width: 992px) {
+  .cart-summary {
+    padding: 2rem;
+    position: sticky;
+    top: 100px;
+  }
 }
 
 .summary-title {
