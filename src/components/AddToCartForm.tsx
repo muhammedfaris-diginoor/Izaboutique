@@ -32,6 +32,8 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
     notes: ''
   });
 
+  const [sizeMode, setSizeMode] = useState<'preset' | 'custom'>(presetSizes.length > 0 ? 'preset' : 'custom');
+
   const router = useRouter();
 
   const [actionType, setActionType] = useState<'cart' | 'order'>('cart');
@@ -45,8 +47,13 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
       return;
     }
 
+    if (presetSizes.length > 0 && sizeMode === 'preset' && !selectedSize) {
+      alert('Please select a size.');
+      return;
+    }
+
     let measurements;
-    if (customSizeEnabled && Object.values(customMeasurements).some(v => v !== '')) {
+    if (customSizeEnabled && sizeMode === 'custom' && Object.values(customMeasurements).some(v => v !== '')) {
       measurements = {
         chest: customMeasurements.chest ? parseFloat(customMeasurements.chest) : undefined,
         waist: customMeasurements.waist ? parseFloat(customMeasurements.waist) : undefined,
@@ -58,12 +65,12 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
       };
     }
 
-    const cartId = `${product.id}-${selectedSize || 'nosize'}-${Date.now()}`;
+    const cartId = `${product.id}-${sizeMode === 'preset' ? (selectedSize || 'nosize') : 'custom'}-${Date.now()}`;
     
     addToCart({
       cartId,
       product,
-      size: selectedSize || undefined,
+      size: sizeMode === 'preset' ? selectedSize : undefined,
       customMeasurements: measurements,
       quantity: 1
     });
@@ -82,7 +89,35 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
 
   return (
     <form className="add-to-cart-form" onSubmit={handleSubmit}>
-      {presetSizes.length > 0 && (
+      {presetSizes.length > 0 && customSizeEnabled && (
+        <div className="form-group size-mode-toggle" style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', backgroundColor: 'var(--card-bg)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 500 }}>
+            <input 
+              type="radio" 
+              name="sizeMode" 
+              value="preset" 
+              checked={sizeMode === 'preset'}
+              onChange={() => setSizeMode('preset')}
+            />
+            <span>Standard Size</span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 500 }}>
+            <input 
+              type="radio" 
+              name="sizeMode" 
+              value="custom" 
+              checked={sizeMode === 'custom'}
+              onChange={() => {
+                setSizeMode('custom');
+                setSelectedSize(''); // clear selected size
+              }}
+            />
+            <span>Custom Measurements</span>
+          </label>
+        </div>
+      )}
+
+      {presetSizes.length > 0 && sizeMode === 'preset' && (
         <div className="form-group">
           <label>Select Size</label>
           <div className="size-options">
@@ -94,7 +129,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
                   value={size} 
                   checked={selectedSize === size}
                   onChange={(e) => setSelectedSize(e.target.value)}
-                  required={!customSizeEnabled || Object.values(customMeasurements).every(v => v === '')}
+                  required={sizeMode === 'preset'}
                 />
                 <span className="size-label">{size}</span>
               </label>
@@ -103,9 +138,9 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
         </div>
       )}
 
-      {customSizeEnabled && (
+      {customSizeEnabled && (presetSizes.length === 0 || sizeMode === 'custom') && (
         <div className="custom-measurements card">
-          <h3 className="custom-measurements-title">Custom Measurements (Optional)</h3>
+          <h3 className="custom-measurements-title">Custom Measurements</h3>
           <p className="text-secondary" style={{ fontSize: '0.8rem', marginBottom: '1rem' }}>
             Provide exact measurements for a perfect custom fit.
           </p>
