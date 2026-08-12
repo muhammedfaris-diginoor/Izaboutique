@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShoppingBag, Eye, EyeOff } from 'lucide-react';
 import { auth } from '@/firebase/firebase';
@@ -14,8 +14,7 @@ import {
   ConfirmationResult
 } from 'firebase/auth';
 
-import { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+
 
 function LoginForm() {
   const router = useRouter();
