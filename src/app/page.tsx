@@ -51,7 +51,7 @@ export default function Home() {
             <Link href="/category/newborn" className="category-card">
               <div className="category-image-wrap">
                 <img 
-                  src="/Newborn Nooluket Girls.jpg" 
+                  src="/newborn-nooluket-girls.jpg" 
                   alt="Newborn Nooluket" 
                   className="category-image"
                 />
