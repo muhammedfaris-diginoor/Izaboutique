@@ -169,8 +169,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               <label htmlFor="category" className="form-label">Category</label>
               <select id="category" name="category" className="form-select" defaultValue={product.categoryId} required>
                 <option value="">Select a category</option>
-                <option value="Newborn Nooluket Girls">Newborn Nooluket Girls</option>
-                <option value="Traditional">Traditional</option>
+                <option value="newborn">Newborn Nooluket Girls</option>
+                <option value="traditional">Traditional</option>
               </select>
             </div>
             
