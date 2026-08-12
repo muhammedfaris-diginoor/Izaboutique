@@ -141,12 +141,27 @@ function LoginForm() {
     try {
       setupRecaptcha();
       const appVerifier = (window as any).recaptchaVerifier;
-      const fullPhoneNumber = countryCode + phoneNumber;
+      
+      // Sanitize phone number: remove all non-digits
+      let cleanPhone = phoneNumber.replace(/\D/g, '');
+      
+      // If user pasted country code, try to remove it (assuming 10 digit local number for most countries, though this varies)
+      // A safe way: if it starts with country code digits and is longer than typical, strip it.
+      const countryCodeDigits = countryCode.replace(/\D/g, '');
+      if (cleanPhone.startsWith(countryCodeDigits) && cleanPhone.length > 10) {
+          cleanPhone = cleanPhone.substring(countryCodeDigits.length);
+      }
+      // Also remove leading zeros
+      cleanPhone = cleanPhone.replace(/^0+/, '');
+
+      const fullPhoneNumber = countryCode + cleanPhone;
+      console.log("Attempting phone auth with:", fullPhoneNumber);
+      
       const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
       setConfirmationResult(result);
     } catch (error: any) {
-      console.error(error);
-      setErrorMsg('Failed to send verification code. Check phone number format.');
+      console.error('Phone auth error:', error);
+      setErrorMsg(error.message || 'Failed to send verification code. Check phone number format.');
     } finally {
       setLoading(false);
     }
