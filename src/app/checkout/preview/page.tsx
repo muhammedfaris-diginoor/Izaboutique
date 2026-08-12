@@ -62,16 +62,18 @@ export default function PreviewPage() {
       
       <div className="mb-6">
         <h3 className="mb-2 text-accent">Items</h3>
-        <div className="flex flex-col gap-2">
-          {cart.map(item => (
-            <div key={item.cartId} className="flex justify-between border-b border-border pb-2">
-              <div>
-                <span className="font-semibold">{item.product.name}</span> x {item.quantity}
-                {item.size && <span className="text-secondary text-sm ml-2">(Size: {item.size})</span>}
+        <div style={{ overflowX: 'auto', paddingBottom: '0.5rem' }}>
+          <div style={{ minWidth: '320px', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {cart.map(item => (
+              <div key={item.cartId} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+                <div>
+                  <span style={{ fontWeight: 600 }}>{item.product.name}</span> x {item.quantity}
+                  {item.size && <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginLeft: '0.5rem' }}>(Size: {item.size})</span>}
+                </div>
+                <span>₹{(item.product.price * item.quantity).toFixed(2)}</span>
               </div>
-              <span>₹{(item.product.price * item.quantity).toFixed(2)}</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
