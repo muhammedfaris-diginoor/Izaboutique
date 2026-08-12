@@ -31,6 +31,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   
   // Phone Auth State
+  const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
@@ -133,14 +134,15 @@ function LoginForm() {
   };
 
   const handleSendCode = async () => {
-    if (!phoneNumber) return setErrorMsg('Please enter a valid phone number with country code (e.g. +91...)');
+    if (!phoneNumber) return setErrorMsg('Please enter a valid phone number');
     setLoading(true);
     setErrorMsg('');
     
     try {
       setupRecaptcha();
       const appVerifier = (window as any).recaptchaVerifier;
-      const result = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+      const fullPhoneNumber = countryCode + phoneNumber;
+      const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
       setConfirmationResult(result);
     } catch (error: any) {
       console.error(error);
@@ -237,14 +239,33 @@ function LoginForm() {
             {!confirmationResult ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div className="form-group">
-                  <label className="form-label">Phone Number (with country code)</label>
-                  <input 
-                    type="tel" 
-                    className="form-input" 
-                    placeholder="+91 9876543210" 
-                    value={phoneNumber} 
-                    onChange={e => setPhoneNumber(e.target.value)}
-                  />
+                  <label className="form-label">Phone Number</label>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <select 
+                      className="form-input" 
+                      style={{ width: 'auto', flexShrink: 0 }}
+                      value={countryCode} 
+                      onChange={e => setCountryCode(e.target.value)}
+                    >
+                      <option value="+91">IN (+91)</option>
+                      <option value="+1">US/CA (+1)</option>
+                      <option value="+44">UK (+44)</option>
+                      <option value="+971">UAE (+971)</option>
+                      <option value="+966">SA (+966)</option>
+                      <option value="+974">QA (+974)</option>
+                      <option value="+968">OM (+968)</option>
+                      <option value="+965">KW (+965)</option>
+                      <option value="+973">BH (+973)</option>
+                    </select>
+                    <input 
+                      type="tel" 
+                      className="form-input" 
+                      style={{ flex: 1 }}
+                      placeholder="9876543210" 
+                      value={phoneNumber} 
+                      onChange={e => setPhoneNumber(e.target.value)}
+                    />
+                  </div>
                 </div>
                 <div id="recaptcha-container"></div>
                 <button onClick={handleSendCode} className="btn-primary w-full" disabled={loading}>
