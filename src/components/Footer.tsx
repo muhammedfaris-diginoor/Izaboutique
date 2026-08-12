@@ -50,7 +50,7 @@ export default function Footer() {
             <ul className="footer-contact">
               <li>
                 <MapPin size={18} className="contact-icon" />
-                <span>Calicut, Kerala, India</span>
+                <span>Kurungottummal, Perumanna, Kozhikode - 673019</span>
               </li>
               <li>
                 <Phone size={18} className="contact-icon" />
