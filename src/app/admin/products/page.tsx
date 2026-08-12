@@ -85,9 +85,16 @@ export default function ProductsPage() {
                   <td>
                     <div className="product-cell">
                       <div className="product-image-placeholder">
-                        {product.images ? (
-                          <img src={product.images} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        ) : (
+                        {product.images ? (() => {
+                          let imgSrc = product.images;
+                          try {
+                            if (typeof product.images === 'string' && product.images.trim().startsWith('[')) {
+                              const arr = JSON.parse(product.images);
+                              if (arr && arr.length > 0) imgSrc = arr[0];
+                            }
+                          } catch (e) {}
+                          return <img src={imgSrc} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+                        })() : (
                           <ImageIcon size={20} />
                         )}
                       </div>
