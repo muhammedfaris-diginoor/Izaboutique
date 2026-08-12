@@ -107,7 +107,11 @@ export default function ProductsPage() {
                   <td>${Number(product.price).toFixed(2)}</td>
                   <td>{product.stock}</td>
                   <td>
-                    <span className="badge badge-active">Active</span>
+                    {product.isAvailable !== false ? (
+                      <span className="badge badge-active">Active</span>
+                    ) : (
+                      <span className="badge" style={{ backgroundColor: '#fee2e2', color: '#b91c1c' }}>Unavailable</span>
+                    )}
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
