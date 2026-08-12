@@ -17,6 +17,9 @@ export interface CartItem {
     waist?: number;
     length?: number;
     shoulder?: number;
+    topLength?: number;
+    dhotiLength?: number;
+    weight?: number;
     notes?: string;
   };
   quantity: number;
