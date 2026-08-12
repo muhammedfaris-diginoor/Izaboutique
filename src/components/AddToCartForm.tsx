@@ -32,11 +32,13 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
 
   const router = useRouter();
 
+  const [actionType, setActionType] = useState<'cart' | 'order'>('cart');
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!auth.currentUser) {
-      alert('Please log in to add products to your cart.');
+      alert('Please log in to purchase products.');
       router.push(`/login?redirect=/product/${product.id}`);
       return;
     }
@@ -62,7 +64,11 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
       quantity: 1
     });
 
-    alert('Added to cart!');
+    if (actionType === 'cart') {
+      alert('Added to cart!');
+    } else {
+      router.push('/cart');
+    }
   };
 
   const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -124,9 +130,12 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
         </div>
       )}
 
-      <div className="form-actions">
-        <button type="submit" className="btn-primary add-to-cart-btn">
+      <div className="form-actions" style={{ display: 'flex', gap: '1rem' }}>
+        <button type="submit" onClick={() => setActionType('cart')} className="btn-outline add-to-cart-btn" style={{ flex: 1, padding: '1rem' }}>
           Add to Cart
+        </button>
+        <button type="submit" onClick={() => setActionType('order')} className="btn-primary add-to-cart-btn" style={{ flex: 1, padding: '1rem' }}>
+          Order Now
         </button>
       </div>
     </form>
