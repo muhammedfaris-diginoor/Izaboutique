@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShoppingBag, Eye, EyeOff } from 'lucide-react';
-import { auth } from '@/firebase/firebase';
+import { auth, db } from '@/firebase/firebase';
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
