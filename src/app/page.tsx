@@ -51,7 +51,7 @@ export default function Home() {
             <Link href="/category/newborn" className="category-card">
               <div className="category-image-wrap">
                 <img 
-                  src="https://images.unsplash.com/photo-1519689680058-324335c77eba?w=800&auto=format&fit=crop&q=60" 
+                  src="/Newborn Nooluket Girls.jpg" 
                   alt="Newborn Nooluket" 
                   className="category-image"
                 />
