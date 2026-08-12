@@ -29,13 +29,14 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       if (item.size) msg += `  Size: ${item.size}\n`;
       if (item.customMeasurements) {
         msg += `  Custom: `;
-        const { chest, waist, length, shoulder, topLength, dhotiLength, notes } = item.customMeasurements as any;
+        const { chest, waist, length, shoulder, topLength, dhotiLength, weight, notes } = item.customMeasurements as any;
         if(chest) msg += `C:${chest} `;
         if(waist) msg += `W:${waist} `;
         if(length) msg += `L:${length} `;
         if(shoulder) msg += `S:${shoulder} `;
         if(topLength) msg += `Top:${topLength} `;
         if(dhotiLength) msg += `Dhoti:${dhotiLength} `;
+        if(weight) msg += `Weight:${weight}kg `;
         if(notes) msg += `Notes: ${notes}`;
         msg += `\n`;
       }

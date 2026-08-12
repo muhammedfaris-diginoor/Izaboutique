@@ -29,6 +29,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
     shoulder: '',
     topLength: '',
     dhotiLength: '',
+    weight: '',
     notes: ''
   });
 
@@ -61,6 +62,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
         shoulder: customMeasurements.shoulder ? parseFloat(customMeasurements.shoulder) : undefined,
         topLength: customMeasurements.topLength ? parseFloat(customMeasurements.topLength) : undefined,
         dhotiLength: customMeasurements.dhotiLength ? parseFloat(customMeasurements.dhotiLength) : undefined,
+        weight: customMeasurements.weight ? parseFloat(customMeasurements.weight) : undefined,
         notes: customMeasurements.notes || undefined,
       };
     }
@@ -161,6 +163,10 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
                 <label htmlFor="dhotiLength">Dhoti Length (inches)</label>
                 <input type="number" id="dhotiLength" name="dhotiLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.dhotiLength} onChange={handleCustomChange} />
               </div>
+              <div className="measurement-input">
+                <label htmlFor="weight">Weight (kg)</label>
+                <input type="number" id="weight" name="weight" step="0.1" min="0" placeholder="e.g. 3.5" value={customMeasurements.weight} onChange={handleCustomChange} />
+              </div>
             </div>
           ) : (
             <div className="measurements-grid">
@@ -179,6 +185,10 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
               <div className="measurement-input">
                 <label htmlFor="shoulder">Shoulder (inches)</label>
                 <input type="number" id="shoulder" name="shoulder" step="0.1" min="0" placeholder="e.g. 10" value={customMeasurements.shoulder} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="weight">Weight (kg)</label>
+                <input type="number" id="weight" name="weight" step="0.1" min="0" placeholder="e.g. 15" value={customMeasurements.weight} onChange={handleCustomChange} />
               </div>
             </div>
           )}
