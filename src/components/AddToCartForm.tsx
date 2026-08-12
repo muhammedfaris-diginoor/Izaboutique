@@ -27,6 +27,8 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
     waist: '',
     length: '',
     shoulder: '',
+    topLength: '',
+    dhotiLength: '',
     notes: ''
   });
 
@@ -50,6 +52,8 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
         waist: customMeasurements.waist ? parseFloat(customMeasurements.waist) : undefined,
         length: customMeasurements.length ? parseFloat(customMeasurements.length) : undefined,
         shoulder: customMeasurements.shoulder ? parseFloat(customMeasurements.shoulder) : undefined,
+        topLength: customMeasurements.topLength ? parseFloat(customMeasurements.topLength) : undefined,
+        dhotiLength: customMeasurements.dhotiLength ? parseFloat(customMeasurements.dhotiLength) : undefined,
         notes: customMeasurements.notes || undefined,
       };
     }
@@ -105,24 +109,43 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
           <p className="text-secondary" style={{ fontSize: '0.8rem', marginBottom: '1rem' }}>
             Provide exact measurements for a perfect custom fit.
           </p>
-          <div className="measurements-grid">
-            <div className="measurement-input">
-              <label htmlFor="chest">Chest (inches)</label>
-              <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 24" value={customMeasurements.chest} onChange={handleCustomChange} />
+          
+          {(product.categoryName?.toLowerCase().includes('newborn') || product.id?.toLowerCase().includes('newborn')) ? (
+            <div className="measurements-grid">
+              <div className="measurement-input">
+                <label htmlFor="chest">Chest Round (inches)</label>
+                <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 16" value={customMeasurements.chest} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="topLength">Top Length (inches)</label>
+                <input type="number" id="topLength" name="topLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.topLength} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="dhotiLength">Dhoti Length (inches)</label>
+                <input type="number" id="dhotiLength" name="dhotiLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.dhotiLength} onChange={handleCustomChange} />
+              </div>
             </div>
-            <div className="measurement-input">
-              <label htmlFor="waist">Waist (inches)</label>
-              <input type="number" id="waist" name="waist" step="0.1" min="0" placeholder="e.g. 22" value={customMeasurements.waist} onChange={handleCustomChange} />
+          ) : (
+            <div className="measurements-grid">
+              <div className="measurement-input">
+                <label htmlFor="chest">Chest (inches)</label>
+                <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 24" value={customMeasurements.chest} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="waist">Waist (inches)</label>
+                <input type="number" id="waist" name="waist" step="0.1" min="0" placeholder="e.g. 22" value={customMeasurements.waist} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="length">Length (inches)</label>
+                <input type="number" id="length" name="length" step="0.1" min="0" placeholder="e.g. 30" value={customMeasurements.length} onChange={handleCustomChange} />
+              </div>
+              <div className="measurement-input">
+                <label htmlFor="shoulder">Shoulder (inches)</label>
+                <input type="number" id="shoulder" name="shoulder" step="0.1" min="0" placeholder="e.g. 10" value={customMeasurements.shoulder} onChange={handleCustomChange} />
+              </div>
             </div>
-            <div className="measurement-input">
-              <label htmlFor="length">Length (inches)</label>
-              <input type="number" id="length" name="length" step="0.1" min="0" placeholder="e.g. 30" value={customMeasurements.length} onChange={handleCustomChange} />
-            </div>
-            <div className="measurement-input">
-              <label htmlFor="shoulder">Shoulder (inches)</label>
-              <input type="number" id="shoulder" name="shoulder" step="0.1" min="0" placeholder="e.g. 10" value={customMeasurements.shoulder} onChange={handleCustomChange} />
-            </div>
-          </div>
+          )}
+
           <div className="measurement-input" style={{ marginTop: '1rem' }}>
             <label htmlFor="notes">Additional Notes</label>
             <textarea id="notes" name="notes" rows={3} placeholder="Any specific requirements..." value={customMeasurements.notes} onChange={handleCustomChange}></textarea>

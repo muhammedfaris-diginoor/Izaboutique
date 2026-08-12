@@ -61,8 +61,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   let presetSizes: string[] = [];
   try {
-    if (product.sizes) {
-      presetSizes = JSON.parse(product.sizes);
+    if (product.categoryId?.toLowerCase() === 'newborn' || product.categoryName?.toLowerCase().includes('newborn')) {
+      presetSizes = [
+        "3kg - 4kg (Chest: 17, Top: 9, Dhoti: 9)",
+        "2.5kg (Chest: 16, Top: 8, Dhoti: 8)"
+      ];
+    } else if (product.sizes) {
+      presetSizes = typeof product.sizes === 'string' ? JSON.parse(product.sizes) : product.sizes;
     }
   } catch (e) {
     // fallback
