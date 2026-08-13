@@ -43,7 +43,6 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       const customMeasurementsStr = item.customMeasurements ? JSON.stringify(item.customMeasurements) : null;
       
       msg += `- ${item.product.name} (Qty: ${item.quantity})\n`;
-      if (item.product.image) msg += `  Image: ${item.product.image}\n`;
       if (item.size) msg += `  Size: ${item.size}\n`;
       if (item.customMeasurements) {
         msg += `  Custom: `;
