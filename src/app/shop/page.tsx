@@ -2,7 +2,7 @@
 
 import ProductCard from '@/components/ProductCard';
 import { db } from '@/firebase/firebase';
-import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, where } from '@firebase/firestore';
 import { useEffect, useState } from 'react';
 
 export default function ShopPage() {
@@ -18,9 +18,6 @@ export default function ShopPage() {
           id: doc.id,
           ...doc.data()
         }));
-
-        console.log("DEBUG: products fetched count:", fetchedProducts.length);
-        console.log("DEBUG: first fetched product:", fetchedProducts[0]);
 
         // Sort manually by newest
         fetchedProducts.sort((a: any, b: any) => {
