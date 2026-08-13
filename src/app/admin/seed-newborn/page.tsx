@@ -40,7 +40,7 @@ export default function SeedNewbornPage() {
           categoryId: "newborn",
           categoryName: "Newborn Nooluket",
           gender: item.gender,
-          imageUrl: `/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`,
+          images: `["/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}"]`,
           isAvailable: true,
           requiresMeasurements: false,
           createdAt: serverTimestamp(),
