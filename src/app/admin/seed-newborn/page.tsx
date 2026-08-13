@@ -42,6 +42,7 @@ export default function SeedNewbornPage() {
           gender: item.gender,
           images: `["/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}"]`,
           isAvailable: true,
+          stock: 10,
           requiresMeasurements: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
