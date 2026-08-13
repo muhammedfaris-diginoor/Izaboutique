@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { db } from '@/firebase/firebase';
-import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp } from '@firebase/firestore';
 
 const newbornProducts = [
   {"id":"15","price":799,"file":"B15-799.jpeg","gender":"boy"},{"id":"01","price":795,"file":"B01-795.jpeg","gender":"boy"},{"id":"02","price":795,"file":"B02-795.jpeg","gender":"boy"},{"id":"03","price":795,"file":"B03-795.jpeg","gender":"boy"},{"id":"04","price":695,"file":"B04-695.jpeg","gender":"boy"},{"id":"05","price":795,"file":"B05-795.jpeg","gender":"boy"},{"id":"06","price":850,"file":"B06-850.jpeg","gender":"boy"},{"id":"07","price":795,"file":"B07-795.jpeg","gender":"boy"},{"id":"08","price":859,"file":"B08-859.jpeg","gender":"boy"},{"id":"09","price":850,"file":"B09-850.jpeg","gender":"boy"},{"id":"10","price":795,"file":"B10-795.jpeg","gender":"boy"},{"id":"11","price":795,"file":"B11-795.jpeg","gender":"boy"},{"id":"12","price":850,"file":"B12-850.jpeg","gender":"boy"},{"id":"13","price":1099,"file":"B13-1099.jpeg","gender":"boy"},{"id":"14","price":1099,"file":"B14-1099.jpeg","gender":"boy"},
@@ -40,7 +40,7 @@ export default function SeedNewbornPage() {
           categoryId: "newborn",
           categoryName: "Newborn Nooluket",
           gender: item.gender,
-          imageUrl: `/Newborn Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`,
+          imageUrl: `/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`,
           isAvailable: true,
           requiresMeasurements: false,
           createdAt: serverTimestamp(),
