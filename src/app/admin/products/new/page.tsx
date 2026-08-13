@@ -35,7 +35,7 @@ export default function NewProductPage() {
         gender: gender || null,
         stock: isNaN(stock) ? 0 : stock,
         isAvailable,
-        images: image ? image : '',
+        images: image ? `["${image}"]` : '[]',
         createdAt: serverTimestamp(),
       });
       router.push('/admin/products');

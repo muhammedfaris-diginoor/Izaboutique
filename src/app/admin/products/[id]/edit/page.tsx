@@ -60,7 +60,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         gender: gender || null,
         stock: isNaN(stock) ? 0 : stock,
         isAvailable,
-        images: image ? image : '', 
+        images: image ? `["${image}"]` : '[]', 
       });
       router.push('/admin/products');
       router.refresh();
@@ -193,7 +193,15 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 name="image" 
                 className="form-input" 
                 placeholder="https://example.com/image.jpg or /image.jpg"
-                defaultValue={product.images || ''}
+                defaultValue={(() => {
+                  if (typeof product.images === 'string' && product.images.startsWith('[')) {
+                    try {
+                      const arr = JSON.parse(product.images);
+                      return arr[0] || '';
+                    } catch (e) {}
+                  }
+                  return product.images || '';
+                })()}
               />
             </div>
           </div>
