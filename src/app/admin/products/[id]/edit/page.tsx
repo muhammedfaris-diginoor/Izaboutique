@@ -50,6 +50,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     const image = formData.get('image') as string;
 
     const isAvailable = formData.get('isAvailable') === 'on';
+    const customSizeEnabled = formData.get('customSizeEnabled') === 'on';
 
     try {
       await updateDoc(doc(db, 'products', id), {
@@ -60,6 +61,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         gender: gender || null,
         stock: isNaN(stock) ? 0 : stock,
         isAvailable,
+        customSizeEnabled,
         images: image ? `["${image}"]` : '[]', 
       });
       router.push('/admin/products');
@@ -161,6 +163,17 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 style={{ width: '1.2rem', height: '1.2rem' }}
               />
               <label htmlFor="isAvailable" className="form-label" style={{ marginBottom: 0 }}>Available for Purchase</label>
+            </div>
+
+            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <input 
+                type="checkbox" 
+                id="customSizeEnabled" 
+                name="customSizeEnabled" 
+                defaultChecked={product.customSizeEnabled !== false}
+                style={{ width: '1.2rem', height: '1.2rem' }}
+              />
+              <label htmlFor="customSizeEnabled" className="form-label" style={{ marginBottom: 0 }}>Enable Custom Measurements (Custom Size)</label>
             </div>
           </div>
 

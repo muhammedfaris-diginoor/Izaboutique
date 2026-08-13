@@ -25,6 +25,7 @@ export default function NewProductPage() {
     const image = formData.get('image') as string;
 
     const isAvailable = formData.get('isAvailable') === 'on';
+    const customSizeEnabled = formData.get('customSizeEnabled') === 'on';
 
     try {
       await addDoc(collection(db, 'products'), {
@@ -35,6 +36,7 @@ export default function NewProductPage() {
         gender: gender || null,
         stock: isNaN(stock) ? 0 : stock,
         isAvailable,
+        customSizeEnabled,
         images: image ? `["${image}"]` : '[]',
         createdAt: serverTimestamp(),
       });
@@ -127,6 +129,17 @@ export default function NewProductPage() {
                 style={{ width: '1.2rem', height: '1.2rem' }}
               />
               <label htmlFor="isAvailable" className="form-label" style={{ marginBottom: 0 }}>Available for Purchase</label>
+            </div>
+
+            <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <input 
+                type="checkbox" 
+                id="customSizeEnabled" 
+                name="customSizeEnabled" 
+                defaultChecked
+                style={{ width: '1.2rem', height: '1.2rem' }}
+              />
+              <label htmlFor="customSizeEnabled" className="form-label" style={{ marginBottom: 0 }}>Enable Custom Measurements (Custom Size)</label>
             </div>
           </div>
 
