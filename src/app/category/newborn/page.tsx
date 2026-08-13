@@ -1,47 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ProductCard from '@/components/ProductCard';
-import { db } from '@/firebase/firebase';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { newbornProducts } from '@/lib/newbornData';
 
 export default function NewbornCategoryPage() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [gender, setGender] = useState<'boy' | 'girl'>('girl');
 
-  useEffect(() => {
-    async function fetchCategoryProducts() {
-      setLoading(true);
-      try {
-        const q = query(
-          collection(db, 'products'), 
-          where('categoryId', '==', 'newborn')
-        );
-        const querySnapshot = await getDocs(q);
-        const fetchedProducts = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
-        
-        // Sorting manually by newest
-        fetchedProducts.sort((a: any, b: any) => {
-          const tA = a.createdAt?.toMillis() || 0;
-          const tB = b.createdAt?.toMillis() || 0;
-          return tB - tA;
-        });
-
-        setProducts(fetchedProducts);
-      } catch (error) {
-        console.error("Error fetching category products:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchCategoryProducts();
-  }, []);
-
-  const filteredProducts = products.filter(p => p.gender === gender);
+  const filteredProducts = newbornProducts.filter(p => p.gender === gender);
 
   return (
     <div className="container" style={{ padding: '4rem 1.5rem', minHeight: '60vh' }}>
@@ -111,9 +77,7 @@ export default function NewbornCategoryPage() {
         </div>
       </div>
       
-      {loading ? (
-        <p className="text-secondary" style={{ textAlign: 'center' }}>Loading collection...</p>
-      ) : filteredProducts.length === 0 ? (
+      {filteredProducts.length === 0 ? (
         <p className="text-secondary" style={{ textAlign: 'center' }}>
           No products available in this category. (Admin may need to seed the database).
         </p>

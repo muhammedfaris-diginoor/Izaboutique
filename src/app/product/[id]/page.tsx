@@ -7,6 +7,8 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
 
+import { newbornProducts } from '@/lib/newbornData';
+
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
@@ -18,6 +20,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   useEffect(() => {
     async function fetchProduct() {
       try {
+        if (id.startsWith('newborn-')) {
+          const staticProduct = newbornProducts.find(p => p.id === id);
+          if (staticProduct) {
+            setProduct(staticProduct);
+            return;
+          }
+        }
+        
         const docRef = doc(db, 'products', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
