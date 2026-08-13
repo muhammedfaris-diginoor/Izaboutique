@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
 import { db } from '@/firebase/firebase';
-import { collection, getDocs, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, orderBy, query } from '@firebase/firestore';
 import { useEffect, useState } from 'react';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     fetchProducts();
@@ -41,6 +42,14 @@ export default function ProductsPage() {
     }
   };
 
+  const filteredProducts = products.filter(p => {
+    if (filter === 'all') return true;
+    if (filter === 'newborn-boy') return p.categoryId === 'newborn' && p.gender === 'boy';
+    if (filter === 'newborn-girl') return p.categoryId === 'newborn' && p.gender === 'girl';
+    if (filter === 'traditional') return p.categoryId === 'traditional';
+    return true;
+  });
+
   return (
     <div>
       <div className="header-actions">
@@ -49,6 +58,25 @@ export default function ProductsPage() {
           <Plus size={18} />
           Add New Product
         </Link>
+      </div>
+
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+        <button 
+          onClick={() => setFilter('all')} 
+          className={`btn ${filter === 'all' ? 'btn-primary' : 'btn-secondary'}`}
+        >All Products</button>
+        <button 
+          onClick={() => setFilter('newborn-boy')} 
+          className={`btn ${filter === 'newborn-boy' ? 'btn-primary' : 'btn-secondary'}`}
+        >Newborn Boys</button>
+        <button 
+          onClick={() => setFilter('newborn-girl')} 
+          className={`btn ${filter === 'newborn-girl' ? 'btn-primary' : 'btn-secondary'}`}
+        >Newborn Girls</button>
+        <button 
+          onClick={() => setFilter('traditional')} 
+          className={`btn ${filter === 'traditional' ? 'btn-primary' : 'btn-secondary'}`}
+        >Traditional</button>
       </div>
 
       <div className="admin-table-container">
@@ -70,7 +98,7 @@ export default function ProductsPage() {
                   Loading products...
                 </td>
               </tr>
-            ) : products.length === 0 ? (
+            ) : filteredProducts.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', padding: '3rem' }}>
                   <p style={{ color: '#888', marginBottom: '1rem' }}>No products found.</p>
@@ -80,7 +108,7 @@ export default function ProductsPage() {
                 </td>
               </tr>
             ) : (
-              products.map((product) => (
+              filteredProducts.map((product) => (
                 <tr key={product.id}>
                   <td>
                     <div className="product-cell">
@@ -103,8 +131,12 @@ export default function ProductsPage() {
                       </div>
                     </div>
                   </td>
-                  <td>{product.categoryId}</td>
-                  <td>${Number(product.price).toFixed(2)}</td>
+                  <td>
+                    {product.categoryId === 'newborn' 
+                      ? `Newborn Nooluket (${product.gender === 'boy' ? 'Boys' : product.gender === 'girl' ? 'Girls' : 'Unisex'})`
+                      : product.categoryId}
+                  </td>
+                  <td>₹{Number(product.price).toFixed(2)}</td>
                   <td>{product.stock}</td>
                   <td>
                     {product.isAvailable !== false ? (
