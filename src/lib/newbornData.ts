@@ -40,7 +40,7 @@ export const newbornProducts = [
   categoryId: "newborn",
   categoryName: "Newborn Nooluket",
   gender: item.gender,
-  imageUrl: `/Newborn Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`,
+  images: encodeURI(`/Newborn Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`),
   isAvailable: true,
   requiresMeasurements: false,
   isHardcoded: true
