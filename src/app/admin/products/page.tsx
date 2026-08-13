@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
 import { db } from '@/firebase/firebase';
-import { collection, getDocs, deleteDoc, doc, orderBy, query } from '@firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 export default function ProductsPage() {
