@@ -176,13 +176,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               </select>
             </div>
             
-            {/* Show gender only for Newborn Nooluket (optional UI hint, but we'll always render it in admin) */}
             <div className="form-group">
-              <label htmlFor="gender" className="form-label">Gender (For Newborn Category)</label>
-              <select id="gender" name="gender" className="form-select" defaultValue={product.gender || ''}>
-                <option value="">N/A</option>
-                <option value="boy">Boy</option>
-                <option value="girl">Girl</option>
+              <label htmlFor="gender" className="form-label">Gender (For Newborn Nooluket)</label>
+              <select id="gender" name="gender" className="form-select" defaultValue={product.gender || ""}>
+                <option value="">Any / Unisex</option>
+                <option value="boy">Boys</option>
+                <option value="girl">Girls</option>
               </select>
             </div>
             

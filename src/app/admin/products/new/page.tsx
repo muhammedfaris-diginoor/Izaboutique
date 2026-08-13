@@ -143,11 +143,11 @@ export default function NewProductPage() {
             </div>
             
             <div className="form-group">
-              <label htmlFor="gender" className="form-label">Gender (For Newborn Category)</label>
+              <label htmlFor="gender" className="form-label">Gender (For Newborn Nooluket)</label>
               <select id="gender" name="gender" className="form-select">
-                <option value="">N/A</option>
-                <option value="boy">Boy</option>
-                <option value="girl">Girl</option>
+                <option value="">Any / Unisex</option>
+                <option value="boy">Boys</option>
+                <option value="girl">Girls</option>
               </select>
             </div>
             
