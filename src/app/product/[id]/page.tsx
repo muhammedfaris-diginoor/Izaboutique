@@ -70,8 +70,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         ];
       } else {
         presetSizes = [
-          "3kg - 4kg (Chest: 17, Top: 9, Dhoti: 9)",
-          "2.5kg (Chest: 16, Top: 8, Dhoti: 8)"
+          "3kg to 4kg weight baby (Chest round: 17, Top length: 9, Dhoti length: 9)",
+          "2.5kg baby (Chest round: 16 inch, Top length: 8 inch, Dhoti length: 8 inch)"
         ];
       }
     } else if (product.sizes) {
