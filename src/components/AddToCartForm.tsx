@@ -144,24 +144,41 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
           </p>
           
           {(product.categoryName?.toLowerCase().includes('newborn') || product.id?.toLowerCase().includes('newborn')) ? (
-            <div className="measurements-grid">
-              <div className="measurement-input">
-                <label htmlFor="chest">Chest Round (inches)</label>
-                <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 16" value={customMeasurements.chest} onChange={handleCustomChange} />
+            product.name?.toLowerCase().includes('girl') ? (
+              <div className="measurements-grid">
+                <div className="measurement-input">
+                  <label htmlFor="chest">Chest Round (inches)</label>
+                  <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 16" value={customMeasurements.chest} onChange={handleCustomChange} />
+                </div>
+                <div className="measurement-input">
+                  <label htmlFor="length">Length (inches)</label>
+                  <input type="number" id="length" name="length" step="0.1" min="0" placeholder="e.g. 14" value={customMeasurements.length} onChange={handleCustomChange} />
+                </div>
+                <div className="measurement-input">
+                  <label htmlFor="weight">Weight (kg)</label>
+                  <input type="number" id="weight" name="weight" step="0.1" min="0" placeholder="e.g. 3.5" value={customMeasurements.weight} onChange={handleCustomChange} />
+                </div>
               </div>
-              <div className="measurement-input">
-                <label htmlFor="topLength">Top Length (inches)</label>
-                <input type="number" id="topLength" name="topLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.topLength} onChange={handleCustomChange} />
+            ) : (
+              <div className="measurements-grid">
+                <div className="measurement-input">
+                  <label htmlFor="chest">Chest Round (inches)</label>
+                  <input type="number" id="chest" name="chest" step="0.1" min="0" placeholder="e.g. 16" value={customMeasurements.chest} onChange={handleCustomChange} />
+                </div>
+                <div className="measurement-input">
+                  <label htmlFor="topLength">Top Length (inches)</label>
+                  <input type="number" id="topLength" name="topLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.topLength} onChange={handleCustomChange} />
+                </div>
+                <div className="measurement-input">
+                  <label htmlFor="dhotiLength">Dhoti Length (inches)</label>
+                  <input type="number" id="dhotiLength" name="dhotiLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.dhotiLength} onChange={handleCustomChange} />
+                </div>
+                <div className="measurement-input">
+                  <label htmlFor="weight">Weight (kg)</label>
+                  <input type="number" id="weight" name="weight" step="0.1" min="0" placeholder="e.g. 3.5" value={customMeasurements.weight} onChange={handleCustomChange} />
+                </div>
               </div>
-              <div className="measurement-input">
-                <label htmlFor="dhotiLength">Dhoti Length (inches)</label>
-                <input type="number" id="dhotiLength" name="dhotiLength" step="0.1" min="0" placeholder="e.g. 8" value={customMeasurements.dhotiLength} onChange={handleCustomChange} />
-              </div>
-              <div className="measurement-input">
-                <label htmlFor="weight">Weight (kg)</label>
-                <input type="number" id="weight" name="weight" step="0.1" min="0" placeholder="e.g. 3.5" value={customMeasurements.weight} onChange={handleCustomChange} />
-              </div>
-            </div>
+            )
           ) : (
             <div className="measurements-grid">
               <div className="measurement-input">
