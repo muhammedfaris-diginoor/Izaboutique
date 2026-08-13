@@ -123,7 +123,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 categoryName: product.categoryId
               }}
               presetSizes={presetSizes}
-              customSizeEnabled={product.customSizeEnabled || false}
+              customSizeEnabled={true}
             />
           )}
         </div>
