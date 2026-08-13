@@ -45,6 +45,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     const description = formData.get('description') as string;
     const price = parseFloat(formData.get('price') as string);
     const category = formData.get('category') as string;
+    const gender = formData.get('gender') as string;
     const stock = parseInt(formData.get('stock') as string, 10);
     const image = formData.get('image') as string;
 
@@ -56,6 +57,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         description,
         price,
         categoryId: category,
+        gender: gender || null,
         stock: isNaN(stock) ? 0 : stock,
         isAvailable,
         images: image ? image : '', 
@@ -169,8 +171,18 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               <label htmlFor="category" className="form-label">Category</label>
               <select id="category" name="category" className="form-select" defaultValue={product.categoryId} required>
                 <option value="">Select a category</option>
-                <option value="newborn">Newborn Nooluket Girls</option>
+                <option value="newborn">Newborn Nooluket</option>
                 <option value="traditional">Traditional</option>
+              </select>
+            </div>
+            
+            {/* Show gender only for Newborn Nooluket (optional UI hint, but we'll always render it in admin) */}
+            <div className="form-group">
+              <label htmlFor="gender" className="form-label">Gender (For Newborn Category)</label>
+              <select id="gender" name="gender" className="form-select" defaultValue={product.gender || ''}>
+                <option value="">N/A</option>
+                <option value="boy">Boy</option>
+                <option value="girl">Girl</option>
               </select>
             </div>
             
