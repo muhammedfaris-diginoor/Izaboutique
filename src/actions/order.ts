@@ -62,6 +62,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       return {
         productId: item.product.id,
         productName: item.product.name,
+        productImage: item.product.image || null,
         category: item.product.categoryName,
         size: item.size || null,
         babyWeight: item.babyWeight || null,

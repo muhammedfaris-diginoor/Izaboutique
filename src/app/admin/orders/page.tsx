@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { db } from '@/firebase/firebase';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
+import OrderItemImage from '@/components/OrderItemImage';
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -51,15 +52,16 @@ export default function AdminOrdersPage() {
               <th>Customer</th>
               <th>Status</th>
               <th>Payment</th>
+              <th>Items</th>
               <th>Total</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center' }}>Loading orders...</td></tr>
+              <tr><td colSpan={8} style={{ textAlign: 'center' }}>Loading orders...</td></tr>
             ) : orders.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center' }}>No orders found.</td></tr>
+              <tr><td colSpan={8} style={{ textAlign: 'center' }}>No orders found.</td></tr>
             ) : (
               orders.map(order => (
                 <tr key={order.id}>
@@ -75,6 +77,18 @@ export default function AdminOrdersPage() {
                     <span className={`badge ${order.paymentStatus === 'Payment Verified' ? 'badge-active' : 'badge-draft'}`}>
                       {order.paymentStatus}
                     </span>
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', maxWidth: '140px' }}>
+                      {order.items && order.items.slice(0, 3).map((item: any, i: number) => (
+                        <OrderItemImage key={item.id || i} item={item} size="small" />
+                      ))}
+                      {order.items && order.items.length > 3 && (
+                        <div style={{ width: '36px', height: '36px', borderRadius: '4px', backgroundColor: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#999' }}>
+                          +{order.items.length - 3}
+                        </div>
+                      )}
+                    </div>
                   </td>
                   <td>₹{Number(order.total).toFixed(2)}</td>
                   <td>

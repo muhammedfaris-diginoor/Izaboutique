@@ -5,6 +5,7 @@ import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
+import OrderItemImage from '@/components/OrderItemImage';
 
 export default function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -287,7 +288,12 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
             <tbody>
               {order.items && order.items.map((item: any, index: number) => (
                 <tr key={item.id || index}>
-                  <td>{item.productName}</td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                      <OrderItemImage item={item} size="large" />
+                      <span style={{ fontWeight: 600, color: 'var(--text)' }}>{item.productName}</span>
+                    </div>
+                  </td>
                   <td>{item.category}</td>
                   <td>
                     {item.size ? <div>Size: {item.size}</div> : null}
