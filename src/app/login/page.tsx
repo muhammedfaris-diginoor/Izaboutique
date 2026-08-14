@@ -96,19 +96,27 @@ function LoginForm() {
     setErrorMsg('');
     
     const formData = new FormData(e.currentTarget);
-    const email = formData.get('email') as string;
+    const rawEmail = formData.get('email') as string;
+    const email = rawEmail.trim().toLowerCase();
     const password = formData.get('password') as string;
 
     try {
       if (mode === 'signup') {
+        console.log("DEBUG: Attempting to create user with email:", email);
         const result = await createUserWithEmailAndPassword(auth, email, password);
+        console.log("DEBUG: Account created successfully. UID:", result.user.uid);
+        
         const userRef = doc(db, 'users', result.user.uid);
         await setDoc(userRef, { email: result.user.email, createdAt: new Date().toISOString() }, { merge: true });
       } else {
+        console.log("DEBUG: Attempting to sign in with email:", email);
         await signInWithEmailAndPassword(auth, email, password);
+        console.log("DEBUG: Signed in successfully.");
       }
       router.push(redirectUrl);
     } catch (error: any) {
+      console.log("DEBUG: Firebase Auth Error Code:", error.code);
+      console.log("DEBUG: Firebase Auth Error Message:", error.message);
       console.error(error);
       setErrorMsg(getAuthErrorMessage(error));
     } finally {
