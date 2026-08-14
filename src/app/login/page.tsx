@@ -390,7 +390,6 @@ function LoginForm() {
                 Already have an account? <button onClick={() => setMode('login')} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>Log in</button>
               </p>
             )}
-            )}
           </div>
         </div>
         )}
