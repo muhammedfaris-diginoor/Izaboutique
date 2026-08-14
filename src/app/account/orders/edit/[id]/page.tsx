@@ -43,7 +43,7 @@ export default function EditOrderPage({ params }: { params: Promise<{ id: string
             router.push('/account/orders');
             return;
           }
-          if (data.orderStatus !== 'Confirmation Pending') {
+          if (data.orderStatus !== 'Confirmation Pending' && data.orderStatus !== 'new' && data.orderStatus !== 'pending') {
             alert('This order can no longer be edited as it is already being processed.');
             router.push('/account/orders');
             return;

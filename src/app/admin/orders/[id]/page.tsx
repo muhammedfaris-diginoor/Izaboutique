@@ -1,7 +1,7 @@
 'use client';
 
 import { db } from '@/firebase/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
@@ -48,8 +48,95 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
     }
   };
 
+  const handleConfirmOrder = async () => {
+    if (!window.confirm("Confirm this order?")) return;
+    setUpdating(true);
+    try {
+      await updateDoc(doc(db, 'orders', id), { 
+        orderStatus: 'confirmed',
+        confirmedAt: serverTimestamp() 
+      });
+      setOrder((prev: any) => ({ ...prev, orderStatus: 'confirmed', confirmedAt: new Date() }));
+      
+      const isPaymentDone = window.confirm("Is payment done?");
+      if (isPaymentDone) {
+        const expectedDate = new Date();
+        expectedDate.setDate(expectedDate.getDate() + 5);
+        await updateDoc(doc(db, 'orders', id), { 
+          paymentStatus: 'paid',
+          paymentConfirmedAt: serverTimestamp(),
+          expectedDispatchDate: expectedDate.toISOString()
+        });
+        setOrder((prev: any) => ({ ...prev, paymentStatus: 'paid', paymentConfirmedAt: new Date(), expectedDispatchDate: expectedDate.toISOString() }));
+      } else {
+        await updateDoc(doc(db, 'orders', id), { paymentStatus: 'pending' });
+        setOrder((prev: any) => ({ ...prev, paymentStatus: 'pending' }));
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Failed to update.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleMarkPaymentDone = async () => {
+    if (!window.confirm("Mark payment as done?")) return;
+    setUpdating(true);
+    try {
+      const expectedDate = new Date();
+      expectedDate.setDate(expectedDate.getDate() + 5);
+      await updateDoc(doc(db, 'orders', id), { 
+        paymentStatus: 'paid',
+        paymentConfirmedAt: serverTimestamp(),
+        expectedDispatchDate: expectedDate.toISOString()
+      });
+      setOrder((prev: any) => ({ ...prev, paymentStatus: 'paid', paymentConfirmedAt: new Date(), expectedDispatchDate: expectedDate.toISOString() }));
+    } catch (error) {
+      console.error(error);
+      alert('Failed to update.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleRejectOrder = async () => {
+    if (!window.confirm("Are you sure you want to reject this order?")) return;
+    setUpdating(true);
+    try {
+      await updateDoc(doc(db, 'orders', id), { 
+        orderStatus: 'rejected',
+        rejectedAt: serverTimestamp() 
+      });
+      setOrder((prev: any) => ({ ...prev, orderStatus: 'rejected', rejectedAt: new Date() }));
+    } catch (error) {
+      console.error(error);
+      alert('Failed to reject order.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleMarkDispatched = async () => {
+    if (!window.confirm("Has this order been dispatched?")) return;
+    setUpdating(true);
+    try {
+      await updateDoc(doc(db, 'orders', id), { 
+        orderStatus: 'dispatched',
+        dispatchDate: serverTimestamp() 
+      });
+      setOrder((prev: any) => ({ ...prev, orderStatus: 'dispatched', dispatchDate: new Date() }));
+    } catch (error) {
+      console.error(error);
+      alert('Failed to mark dispatched.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   const formatDate = (timestamp: any) => {
     if (!timestamp) return 'N/A';
+    if (typeof timestamp === 'string') return new Date(timestamp).toLocaleDateString('en-IN');
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
     return new Intl.DateTimeFormat('en-IN', {
       day: '2-digit', month: 'short', year: 'numeric',
@@ -57,11 +144,27 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
     }).format(date);
   };
 
+  const getExpectedDateStr = () => {
+    if (!order.expectedDispatchDate) return 'N/A';
+    return new Date(order.expectedDispatchDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
   if (loading) {
     return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading order details...</div>;
   }
 
   if (!order) return null;
+
+  const orderStatus = order.orderStatus || 'new';
+  const paymentStatus = order.paymentStatus || 'pending';
+
+  let showDispatchReminder = false;
+  if (paymentStatus === 'paid' && orderStatus !== 'dispatched' && order.expectedDispatchDate) {
+    const expected = new Date(order.expectedDispatchDate);
+    if (new Date() >= expected) {
+      showDispatchReminder = true;
+    }
+  }
 
   return (
     <div>
@@ -75,49 +178,71 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
           <h2 className="mb-4 text-accent">Order Details</h2>
           <p className="mb-2"><span className="text-secondary">Date:</span> {formatDate(order.createdAt)}</p>
           <p className="mb-2"><span className="text-secondary">Delivery Method:</span> {order.deliveryMethod}</p>
+          <p className="mb-2"><span className="text-secondary">Order Status:</span> <span style={{textTransform:'capitalize'}}>{orderStatus}</span></p>
+          <p className="mb-2"><span className="text-secondary">Payment Status:</span> <span style={{textTransform:'capitalize'}}>{paymentStatus}</span></p>
           <p className="mb-2"><span className="text-secondary">Subtotal:</span> ₹{Number(order.subtotal).toFixed(2)}</p>
           <p className="mb-2"><span className="text-secondary">Delivery Charge:</span> ₹{Number(order.deliveryCharge).toFixed(2)}</p>
           <p className="mb-4 text-xl"><span className="text-secondary">Total:</span> ₹{Number(order.total).toFixed(2)}</p>
 
-          <h3 className="mb-2 mt-6 text-accent">Update Statuses</h3>
-          <div className="flex gap-4 items-center mb-4">
-            <select 
-              value={order.orderStatus} 
-              onChange={(e) => handleStatusUpdate('orderStatus', e.target.value)}
-              disabled={updating}
-              className="flex-1"
-            >
-              <option value="Confirmation Pending">Confirmation Pending</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Processing">Processing</option>
-              <option value="Ready for Pickup">Ready for Pickup</option>
-              <option value="Shipped">Shipped</option>
-              <option value="Delivered">Delivered</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
+          <h3 className="mb-2 mt-6 text-accent">Quick Actions</h3>
+          
+          <div className="flex flex-col gap-4 mt-4">
+            {(orderStatus === 'pending' || orderStatus === 'new' || orderStatus === 'Confirmation Pending') && (
+              <div className="flex gap-2">
+                <button onClick={handleConfirmOrder} disabled={updating} style={{ padding: '0.75rem', background: '#10b981', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Confirm Order</button>
+                <button onClick={handleRejectOrder} disabled={updating} style={{ padding: '0.75rem', background: '#ef4444', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Reject Order</button>
+              </div>
+            )}
+
+            {orderStatus === 'confirmed' && paymentStatus === 'pending' && (
+              <div className="flex gap-2">
+                <button onClick={handleMarkPaymentDone} disabled={updating} style={{ padding: '0.75rem', background: '#3b82f6', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Mark Payment Done</button>
+                <button onClick={handleRejectOrder} disabled={updating} style={{ padding: '0.75rem', background: '#ef4444', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Reject Order</button>
+              </div>
+            )}
+
+            {paymentStatus === 'paid' && orderStatus !== 'dispatched' && orderStatus !== 'rejected' && (
+              <div style={{ background: '#262626', padding: '1rem', borderRadius: '6px', marginTop: '0.5rem' }}>
+                <p style={{ marginBottom: '0.5rem' }}>Expected Dispatch: <strong>{getExpectedDateStr()}</strong></p>
+                
+                {showDispatchReminder && (
+                  <div style={{ color: '#fbbf24', marginBottom: '1rem', fontWeight: 'bold' }}>
+                    ⚠ Dispatch reminder: 5 days have passed.
+                  </div>
+                )}
+                
+                <div className="flex gap-2 mt-2">
+                  <button onClick={handleMarkDispatched} disabled={updating} style={{ padding: '0.75rem', background: '#f59e0b', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Mark as Dispatched</button>
+                  {showDispatchReminder && (
+                    <button onClick={() => {}} disabled={updating} style={{ padding: '0.75rem', background: '#4b5563', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', flex: 1 }}>Not Yet</button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {orderStatus === 'dispatched' && (
+              <div style={{ background: '#064e3b', color: '#34d399', padding: '1rem', borderRadius: '6px', marginTop: '0.5rem' }}>
+                <p>✓ Product Dispatched</p>
+                <p>Dispatch Date: {formatDate(order.dispatchDate)}</p>
+              </div>
+            )}
+            
+            {orderStatus === 'rejected' && (
+              <div style={{ background: '#7f1d1d', color: '#fca5a5', padding: '1rem', borderRadius: '6px', marginTop: '0.5rem' }}>
+                <p>✕ Order Rejected</p>
+                <p>Date: {formatDate(order.rejectedAt)}</p>
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-4 items-center mb-4">
-            <select 
-              value={order.paymentStatus} 
-              onChange={(e) => handleStatusUpdate('paymentStatus', e.target.value)}
-              disabled={updating}
-              className="flex-1"
-            >
-              <option value="Payment Pending">Payment Pending</option>
-              <option value="Payment Submitted">Payment Submitted</option>
-              <option value="Payment Verified">Payment Verified</option>
-              <option value="Payment Rejected">Payment Rejected</option>
-              <option value="Refunded">Refunded</option>
-            </select>
-          </div>
-
+          <h3 className="mb-2 mt-8 text-accent">WhatsApp Status</h3>
           <div className="flex gap-4 items-center">
             <select 
               value={order.whatsappStatus} 
               onChange={(e) => handleStatusUpdate('whatsappStatus', e.target.value)}
               disabled={updating}
               className="flex-1"
+              style={{ padding: '0.5rem', background: '#333', color: 'white', border: 'none', borderRadius: '4px' }}
             >
               <option value="WhatsApp Not Sent">WhatsApp Not Sent</option>
               <option value="WhatsApp Sent">WhatsApp Sent</option>

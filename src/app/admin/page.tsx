@@ -1,6 +1,6 @@
-'use client';
+﻿'use client';
 
-import { TrendingUp, Users, ShoppingCart, DollarSign, MessageCircle, BarChart3 } from 'lucide-react';
+import { TrendingUp, Users, ShoppingCart, DollarSign, MessageCircle, BarChart3, Clock, CheckCircle, Truck, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { db } from '@/firebase/firebase';
 import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore';
@@ -11,6 +11,10 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalOrdersCount: 0,
     confirmedOrdersCount: 0,
+    rejectedOrdersCount: 0,
+    paymentPendingCount: 0,
+    paymentCompletedCount: 0,
+    dispatchedOrdersCount: 0,
     totalSales: 0,
     whatsappSent: 0,
     whatsappConfirmed: 0,
@@ -25,6 +29,10 @@ export default function AdminDashboard() {
         
         let totalSales = 0;
         let confirmedOrdersCount = 0;
+        let rejectedOrdersCount = 0;
+        let paymentPendingCount = 0;
+        let paymentCompletedCount = 0;
+        let dispatchedOrdersCount = 0;
         let whatsappSent = 0;
         let whatsappConfirmed = 0;
         const categoryMap = new Map<string, { quantity: number; price: number }>();
@@ -35,8 +43,15 @@ export default function AdminDashboard() {
           
           if (index < 5) recent.push(order);
           
-          totalSales += Number(order.total) || 0;
-          if (order.orderStatus === 'Confirmed') confirmedOrdersCount++;
+          if (order.paymentStatus === 'paid') {
+            totalSales += Number(order.total) || 0;
+            paymentCompletedCount++;
+          }
+          if (order.paymentStatus === 'pending') paymentPendingCount++;
+          
+          if (order.orderStatus === 'confirmed') confirmedOrdersCount++;
+          if (order.orderStatus === 'rejected') rejectedOrdersCount++;
+          if (order.orderStatus === 'dispatched') dispatchedOrdersCount++;
           
           if (order.whatsappStatus === 'WhatsApp Sent' || order.whatsappStatus === 'WhatsApp Replied') {
             whatsappSent++;
@@ -65,6 +80,10 @@ export default function AdminDashboard() {
         setStats({
           totalOrdersCount: ordersSnap.size,
           confirmedOrdersCount,
+          rejectedOrdersCount,
+          paymentPendingCount,
+          paymentCompletedCount,
+          dispatchedOrdersCount,
           totalSales,
           whatsappSent,
           whatsappConfirmed
@@ -103,11 +122,11 @@ export default function AdminDashboard() {
       ) : (
         <>
           {/* Main KPIs */}
-          <div className="kpi-grid mb-8">
-            <div className="kpi-card">
+          <div className="kpi-grid mb-8" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+            <div className="kpi-card" style={{ gridColumn: 'span 2', background: 'var(--card-hover)' }}>
               <div className="kpi-header">
-                <span>Total Sales</span>
-                <div className="kpi-icon"><DollarSign size={20} /></div>
+                <span>Revenue (Paid Only)</span>
+                <div className="kpi-icon"><DollarSign size={20} color="#10b981" /></div>
               </div>
               <div className="kpi-value">₹{stats.totalSales.toFixed(2)}</div>
             </div>
@@ -122,84 +141,113 @@ export default function AdminDashboard() {
 
             <div className="kpi-card">
               <div className="kpi-header">
-                <span>Confirmed Orders</span>
-                <div className="kpi-icon"><ShoppingCart size={20} /></div>
+                <span>Confirmed</span>
+                <div className="kpi-icon"><CheckCircle size={20} color="#3b82f6" /></div>
               </div>
               <div className="kpi-value">{stats.confirmedOrdersCount}</div>
             </div>
 
             <div className="kpi-card">
               <div className="kpi-header">
-                <span>WhatsApp Conv. Rate</span>
-                <div className="kpi-icon"><MessageCircle size={20} /></div>
+                <span>Payment Pending</span>
+                <div className="kpi-icon"><Clock size={20} color="#f59e0b" /></div>
               </div>
-              <div className="kpi-value">{whatsappConversionRate}%</div>
-              <div className="kpi-trend trend-neutral" style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>
-                <span>{stats.whatsappConfirmed} confirmed / {stats.whatsappSent} sent</span>
+              <div className="kpi-value">{stats.paymentPendingCount}</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-header">
+                <span>Payment Done</span>
+                <div className="kpi-icon"><DollarSign size={20} color="#10b981" /></div>
               </div>
+              <div className="kpi-value">{stats.paymentCompletedCount}</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-header">
+                <span>Dispatched</span>
+                <div className="kpi-icon"><Truck size={20} color="#8b5cf6" /></div>
+              </div>
+              <div className="kpi-value">{stats.dispatchedOrdersCount}</div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-header">
+                <span>Rejected</span>
+                <div className="kpi-icon"><XCircle size={20} color="#ef4444" /></div>
+              </div>
+              <div className="kpi-value">{stats.rejectedOrdersCount}</div>
             </div>
           </div>
 
-          {/* Category Analytics */}
-          <h2 className="admin-page-title mb-4" style={{ fontSize: '1.5rem' }}>Category Analytics</h2>
-          <div className="kpi-grid mb-8">
-            {categoryStats.map(stat => (
-              <div key={stat.category} className="kpi-card">
-                <div className="kpi-header">
-                  <span>{stat.category}</span>
-                  <div className="kpi-icon"><BarChart3 size={20} /></div>
-                </div>
-                <div className="kpi-value" style={{ fontSize: '1.5rem' }}>{stat.quantity} Items Sold</div>
-                <div className="kpi-trend text-accent" style={{ marginTop: '0.5rem', fontSize: '0.9rem' }}>
-                  <span>Revenue: ₹{stat.price.toFixed(2)}</span>
-                </div>
+          <div className="grid grid-cols-2 gap-8">
+            <div className="card">
+              <div className="p-6 border-b border-[var(--border)]" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <BarChart3 className="text-accent" />
+                  Category Performance
+                </h2>
               </div>
-            ))}
-            {categoryStats.length === 0 && (
-              <div className="kpi-card"><div className="text-secondary">No category data yet.</div></div>
-            )}
-          </div>
-          
-          {/* Recent Orders */}
-          <div className="admin-table-container">
-            <div className="panel-title" style={{ padding: '1.5rem 1.5rem 0', borderBottom: 'none' }}>
-              Recent Orders
+              <div className="p-6">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Items Sold</th>
+                      <th>Total Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categoryStats.sort((a, b) => b.quantity - a.quantity).map(stat => (
+                      <tr key={stat.category}>
+                        <td>{stat.category}</td>
+                        <td>{stat.quantity}</td>
+                        <td>₹{stat.price.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                    {categoryStats.length === 0 && (
+                      <tr>
+                        <td colSpan={3} className="text-center text-secondary py-4">No category data available</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.map(order => (
-                  <tr key={order.id}>
-                    <td>{order.orderNumber}</td>
-                    <td>{order.address?.name || order.user?.name || 'Guest'}</td>
-                    <td>{formatDate(order.createdAt)}</td>
-                    <td>₹{Number(order.total).toFixed(2)}</td>
-                    <td>
-                      <span className={`badge ${order.orderStatus === 'Confirmed' ? 'badge-active' : 'badge-draft'}`}>
-                        {order.orderStatus}
-                      </span>
-                    </td>
-                    <td>
-                      <Link href={`/admin/orders/${order.id}`} className="text-accent hover:underline">
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-                {recentOrders.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center' }}>No orders found.</td></tr>
+
+            <div className="card">
+              <div className="p-6 border-b border-[var(--border)]">
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <ShoppingCart className="text-accent" />
+                  Recent Orders
+                </h2>
+              </div>
+              <div className="p-6">
+                {recentOrders.length > 0 ? (
+                  <div className="flex flex-col gap-4">
+                    {recentOrders.map(order => (
+                      <div key={order.id} className="flex justify-between items-center p-4 border border-[var(--border)] rounded-lg hover:border-[var(--accent)] transition-colors">
+                        <div>
+                          <div className="font-bold">Order {order.orderNumber}</div>
+                          <div className="text-sm text-secondary">{formatDate(order.createdAt)}</div>
+                          <div className="text-sm mt-1">
+                            Status: <span style={{ textTransform: 'capitalize', color: 'var(--accent)' }}>{order.orderStatus || 'Pending'}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold">₹{Number(order.total).toFixed(2)}</div>
+                          <Link href={/admin/orders/} className="text-xs text-accent hover:underline mt-1 inline-block">
+                            View Details
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-secondary text-center py-4">No recent orders</p>
                 )}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
         </>
       )}
