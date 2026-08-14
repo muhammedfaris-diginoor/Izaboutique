@@ -42,6 +42,7 @@ export default function CartPage() {
                 
                 <div className="item-options">
                   {item.size && <p>Size: {item.size}</p>}
+                  {item.babyWeight && <p>Baby Weight: {item.babyWeight} kg</p>}
                   {item.customMeasurements && (
                     <div className="custom-measurements-summary">
                       <p className="text-accent" style={{ fontSize: '0.8rem', marginBottom: '0.25rem' }}>Custom Measurements:</p>

@@ -44,6 +44,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       
       msg += `- ${item.product.name} (Qty: ${item.quantity})\n`;
       if (item.size) msg += `  Size: ${item.size}\n`;
+      if (item.babyWeight) msg += `  Baby Weight: ${item.babyWeight}kg\n`;
       if (item.customMeasurements) {
         msg += `  Custom: `;
         const { chest, waist, length, shoulder, topLength, dhotiLength, weight, notes } = item.customMeasurements as any;
@@ -63,6 +64,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
         productName: item.product.name,
         category: item.product.categoryName,
         size: item.size || null,
+        babyWeight: item.babyWeight || null,
         customMeasurements: customMeasurementsStr,
         quantity: item.quantity,
         price: Number(item.product.price)

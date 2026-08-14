@@ -291,6 +291,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                   <td>{item.category}</td>
                   <td>
                     {item.size ? <div>Size: {item.size}</div> : null}
+                    {item.babyWeight ? <div style={{ color: 'var(--accent)', fontWeight: 600 }}>Baby Weight: {item.babyWeight} kg</div> : null}
                     {item.customMeasurements && (
                       <pre style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                         {typeof item.customMeasurements === 'string' 

@@ -198,12 +198,22 @@ export default function EditOrderPage({ params }: { params: Promise<{ id: string
                 </div>
                 
                 <div style={{ marginBottom: '1rem' }}>
-                  <label>Standard Size</label>
+                  <label>Size / Baby Size</label>
                   <input 
                     type="text" 
-                    placeholder="e.g. S, M, L, XL" 
+                    placeholder="e.g. S, M, L, 2 month - 3 month" 
                     value={item.size || ''} 
                     onChange={(e) => handleItemChange(idx, 'size', e.target.value)}
+                  />
+                </div>
+                
+                <div style={{ marginBottom: '1rem' }}>
+                  <label>Baby Weight (kg)</label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. 4.5" 
+                    value={item.babyWeight || ''} 
+                    onChange={(e) => handleItemChange(idx, 'babyWeight', e.target.value)}
                   />
                 </div>
                 

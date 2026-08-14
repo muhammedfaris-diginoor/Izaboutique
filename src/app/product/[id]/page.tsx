@@ -60,20 +60,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   }
 
   let presetSizes: string[] = [];
+  let isBabyProduct = false;
   try {
     if (product.categoryId?.toLowerCase() === 'newborn' || product.categoryName?.toLowerCase().includes('newborn')) {
-      const isGirl = product.gender?.toLowerCase() === 'girl' || product.name?.toLowerCase().includes('girl');
-      if (isGirl) {
-        presetSizes = [
-          "2.800 kg to 3.500 kg babies (Chest: 17, Length: 13)",
-          "4 kg. Baby (Chest Round: 18, Length: 14)"
-        ];
-      } else {
-        presetSizes = [
-          "3kg to 4kg weight baby (Chest round: 17, Top length: 9, Dhoti length: 9)",
-          "2.5kg baby (Chest round: 16 inch, Top length: 8 inch, Dhoti length: 8 inch)"
-        ];
-      }
+      isBabyProduct = true;
+      presetSizes = [
+        "0 month - 1 month",
+        "2 month - 3 month",
+        "4 month - 6 month",
+        "6 month - 8 month",
+        "8 month - 1 year"
+      ];
     } else if (product.sizes) {
       presetSizes = typeof product.sizes === 'string' ? JSON.parse(product.sizes) : product.sizes;
     }
@@ -138,6 +135,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               }}
               presetSizes={presetSizes}
               customSizeEnabled={product.customSizeEnabled !== false}
+              isBabyProduct={isBabyProduct}
             />
           )}
         </div>

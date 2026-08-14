@@ -12,6 +12,7 @@ export interface CartItem {
     categoryName: string;
   };
   size?: string;
+  babyWeight?: string;
   customMeasurements?: {
     chest?: number;
     waist?: number;

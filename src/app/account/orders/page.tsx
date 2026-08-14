@@ -172,6 +172,7 @@ export default function MyOrdersPage() {
                         <div>
                           <span style={{ fontWeight: 500 }}>{item.productName}</span> x {item.quantity}
                           {item.size && <span className="text-secondary" style={{ fontSize: '0.75rem', marginLeft: '0.5rem' }}>(Size: {item.size})</span>}
+                          {item.babyWeight && <span className="text-secondary" style={{ fontSize: '0.75rem', marginLeft: '0.5rem' }}>(Weight: {item.babyWeight}kg)</span>}
                           {item.customMeasurements && <span className="text-secondary" style={{ fontSize: '0.75rem', marginLeft: '0.5rem' }}>(Custom Fit)</span>}
                         </div>
                         <span>₹{Number(item.price).toFixed(2)}</span>

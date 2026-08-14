@@ -69,6 +69,7 @@ export default function PreviewPage() {
                 <div>
                   <span style={{ fontWeight: 600 }}>{item.product.name}</span> x {item.quantity}
                   {item.size && <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginLeft: '0.5rem' }}>(Size: {item.size})</span>}
+                  {item.babyWeight && <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginLeft: '0.5rem' }}>(Weight: {item.babyWeight}kg)</span>}
                 </div>
                 <span>₹{(item.product.price * item.quantity).toFixed(2)}</span>
               </div>

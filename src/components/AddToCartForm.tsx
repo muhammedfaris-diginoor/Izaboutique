@@ -17,11 +17,13 @@ interface AddToCartFormProps {
   product: ProductInfo;
   presetSizes: string[];
   customSizeEnabled: boolean;
+  isBabyProduct?: boolean;
 }
 
-export default function AddToCartForm({ product, presetSizes, customSizeEnabled }: AddToCartFormProps) {
+export default function AddToCartForm({ product, presetSizes, customSizeEnabled, isBabyProduct }: AddToCartFormProps) {
   const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [babyWeight, setBabyWeight] = useState<string>('');
   const [customMeasurements, setCustomMeasurements] = useState({
     chest: '',
     waist: '',
@@ -53,6 +55,11 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
       return;
     }
 
+    if (sizeMode === 'preset' && selectedSize && isBabyProduct && !babyWeight.trim()) {
+      alert("Please enter the baby's weight to continue.");
+      return;
+    }
+
     let measurements;
     if (customSizeEnabled && sizeMode === 'custom' && Object.values(customMeasurements).some(v => v !== '')) {
       measurements = {
@@ -73,6 +80,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
       cartId,
       product,
       size: sizeMode === 'preset' ? selectedSize : undefined,
+      babyWeight: (isBabyProduct && sizeMode === 'preset' && babyWeight.trim()) ? babyWeight.trim() : undefined,
       customMeasurements: measurements,
       quantity: 1
     });
@@ -99,7 +107,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
             style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600 }}
             onClick={() => setSizeMode('preset')}
           >
-            Standard Size
+            {isBabyProduct ? 'Baby Size' : 'Standard Size'}
           </button>
           <button 
             type="button" 
@@ -117,7 +125,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
 
       {presetSizes.length > 0 && sizeMode === 'preset' && (
         <div className="form-group">
-          <label>Select Size</label>
+          <label>{isBabyProduct ? 'Select Baby Size' : 'Select Size'}</label>
           <div className="size-options">
             {presetSizes.map(size => (
               <label key={size} className="size-option">
@@ -133,6 +141,26 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled 
               </label>
             ))}
           </div>
+          {isBabyProduct && (
+            <div style={{ marginTop: '0.75rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+              Note: Shoes are available only with dresses up to 3 months.
+            </div>
+          )}
+          {isBabyProduct && selectedSize && (
+            <div className="form-group" style={{ marginTop: '1.5rem', marginBottom: '0.5rem' }}>
+              <label htmlFor="babyWeightInput" className="form-label" style={{ fontWeight: 600, color: 'var(--accent)' }}>Baby Weight *</label>
+              <input 
+                id="babyWeightInput"
+                type="text" 
+                className="form-input" 
+                placeholder="Enter baby's weight in kg" 
+                value={babyWeight}
+                onChange={(e) => setBabyWeight(e.target.value)}
+                required={isBabyProduct && sizeMode === 'preset'}
+                style={{ borderColor: 'var(--accent)', borderWidth: '2px' }}
+              />
+            </div>
+          )}
         </div>
       )}
 
