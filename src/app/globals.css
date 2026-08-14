@@ -217,7 +217,7 @@ label {
     grid-template-columns: 1fr;
   }
   .grid-cols-3, .grid-cols-4 {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
   }
 }
