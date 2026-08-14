@@ -181,8 +181,9 @@ export default function MyOrdersPage() {
                 </div>
               </div>
 
-            );
-          })}
+            </div>
+          );
+        })}
         </div>
       )}
     </div>
