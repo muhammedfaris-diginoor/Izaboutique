@@ -226,17 +226,17 @@ export default function AdminDashboard() {
                 {recentOrders.length > 0 ? (
                   <div className="flex flex-col gap-4">
                     {recentOrders.map(order => (
-                      <div key={order.id} className="flex justify-between items-center p-4 border border-[var(--border)] rounded-lg hover:border-[var(--accent)] transition-colors">
-                        <div>
-                          <div className="font-bold">Order {order.orderNumber}</div>
-                          <div className="text-sm text-secondary">{formatDate(order.createdAt)}</div>
-                          <div className="text-sm mt-1">
-                            Status: <span style={{ textTransform: 'capitalize', color: 'var(--accent)' }}>{order.orderStatus || 'Pending'}</span>
+                      <div key={order.id} className="flex flex-col sm:flex-row justify-between sm:items-center p-4 border border-[var(--border)] rounded-lg hover:border-[var(--accent)] transition-colors gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-base truncate mb-1">Order {order.orderNumber}</div>
+                          <div className="text-sm text-secondary mb-2">{formatDate(order.createdAt)}</div>
+                          <div className="text-sm">
+                            <span className="text-secondary">Status:</span> <span className="font-medium" style={{ textTransform: 'capitalize', color: 'var(--accent)' }}>{order.orderStatus || 'Pending'}</span>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <div className="font-bold">₹{Number(order.total).toFixed(2)}</div>
-                          <Link href={`/admin/orders/${order.id}`} className="text-xs text-accent hover:underline mt-1 inline-block">
+                        <div className="flex sm:flex-col justify-between items-center sm:items-end sm:text-right mt-2 sm:mt-0 pt-3 sm:pt-0 border-t sm:border-0 border-[var(--border)]">
+                          <div className="font-bold text-lg">₹{Number(order.total).toFixed(2)}</div>
+                          <Link href={`/admin/orders/${order.id}`} className="text-sm text-accent hover:underline mt-0 sm:mt-1 font-medium inline-block">
                             View Details
                           </Link>
                         </div>
