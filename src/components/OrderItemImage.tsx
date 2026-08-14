@@ -63,24 +63,9 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
     return <img src={imageUrl} alt={item.productName || 'Product'} style={smallStyle} />;
   }
 
-  // Large size for details page (responsive 80px to 120px/160px)
-  const wrapperStyle = {
-    width: '100%',
-    minWidth: '80px',
-    maxWidth: '120px',
-    aspectRatio: '1/1',
-    flexShrink: 0,
-    borderRadius: '8px',
-    overflow: 'hidden',
-    backgroundColor: '#262626',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center'
-  };
-
   if (loading) {
     return (
-      <div style={wrapperStyle}>
+      <div className="order-image-large">
         <div style={{ width: '24px', height: '24px', border: '3px solid #555', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
       </div>
     );
@@ -88,14 +73,14 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
 
   if (error || !imageUrl) {
     return (
-      <div style={{ ...wrapperStyle, color: '#666' }}>
+      <div className="order-image-large" style={{ color: '#666' }}>
         <ImageIcon size={32} />
       </div>
     );
   }
 
   return (
-    <div style={wrapperStyle}>
+    <div className="order-image-large">
       <img 
         src={imageUrl} 
         alt={item.productName || 'Product'} 
