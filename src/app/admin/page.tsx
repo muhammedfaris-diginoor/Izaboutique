@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { TrendingUp, Users, ShoppingCart, DollarSign, MessageCircle, BarChart3, Clock, CheckCircle, Truck, XCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -236,7 +236,7 @@ export default function AdminDashboard() {
                         </div>
                         <div className="text-right">
                           <div className="font-bold">₹{Number(order.total).toFixed(2)}</div>
-                          <Link href={/admin/orders/} className="text-xs text-accent hover:underline mt-1 inline-block">
+                          <Link href={`/admin/orders/${order.id}`} className="text-xs text-accent hover:underline mt-1 inline-block">
                             View Details
                           </Link>
                         </div>
