@@ -33,6 +33,10 @@ export default function ProductCard({ product }: { product: Product }) {
         <Link href={`/product/${product.id}`} className="product-name-link">
           <h3 className="product-name">{product.name}</h3>
         </Link>
+        <div style={{ fontSize: '0.75rem', color: 'var(--accent)', marginTop: '0.25rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'flex-start', gap: '4px', lineHeight: '1.3' }}>
+          <span>⚠</span>
+          <span>Important: Orders are dispatched within 5 days after order confirmation.</span>
+        </div>
         <p className="product-price">₹{product.price.toFixed(2)}</p>
       </div>
     </div>

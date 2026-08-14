@@ -107,10 +107,16 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <p className="product-price-large">₹{Number(product.price).toFixed(2)}</p>
           
           {(product.stock !== undefined && product.stock > 0) && (
-            <p className="product-stock" style={{ color: '#059669', fontWeight: 600, marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ display: 'inline-block', width: '8px', height: '8px', backgroundColor: '#10b981', borderRadius: '50%' }}></span>
-              {product.stock} {product.stock === 1 ? 'unit' : 'units'} available in stock
-            </p>
+            <>
+              <div style={{ fontSize: '0.875rem', color: 'var(--accent)', marginTop: '1rem', display: 'flex', alignItems: 'flex-start', gap: '6px', lineHeight: '1.4' }}>
+                <span>⚠</span>
+                <span>Important: Orders are dispatched within 5 days after order confirmation.</span>
+              </div>
+              <p className="product-stock" style={{ color: '#059669', fontWeight: 600, marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ display: 'inline-block', width: '8px', height: '8px', backgroundColor: '#10b981', borderRadius: '50%' }}></span>
+                {product.stock} {product.stock === 1 ? 'unit' : 'units'} available in stock
+              </p>
+            </>
           )}
           
           <div className="product-description">
