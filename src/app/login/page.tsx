@@ -179,9 +179,6 @@ function LoginForm() {
       }
     }
   };
-
-  };
-
   return (
     <div className="container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh', padding: '2rem 1rem' }}>
       <div className="card" style={{ maxWidth: '400px', width: '100%', padding: '2.5rem 2rem' }}>
