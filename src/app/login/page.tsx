@@ -10,7 +10,8 @@ import {
   GoogleAuthProvider, 
   signInWithPopup,
   signInWithRedirect,
-  getRedirectResult
+  getRedirectResult,
+  sendPasswordResetEmail
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
@@ -44,14 +45,32 @@ const getAuthErrorMessage = (error: any): string => {
   }
 };
 
+const getResetErrorMessage = (error: any): string => {
+  if (!error || !error.code) return "Unable to send the reset email right now. Please try again.";
+  
+  switch (error.code) {
+    case 'auth/invalid-email':
+      return "Please enter a valid email address.";
+    case 'auth/user-not-found':
+      return "If an account exists with this email, we'll send you a password reset link.";
+    case 'auth/too-many-requests':
+      return "Too many requests. Please wait a while and try again.";
+    case 'auth/network-request-failed':
+      return "Network error. Please check your internet connection and try again.";
+    default:
+      return "Unable to send the reset email right now. Please try again.";
+  }
+};
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect') || '/';
   
   // UI State
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -179,17 +198,43 @@ function LoginForm() {
       }
     }
   };
+
+  const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg('');
+    setSuccessMsg('');
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setSuccessMsg("Password reset email sent! Please check your email and follow the link to create a new password.");
+    } catch (error: any) {
+      console.error(error);
+      if (error.code === 'auth/user-not-found') {
+        // Privacy-friendly success message for unregistered emails
+        setSuccessMsg(getResetErrorMessage(error));
+      } else {
+        setErrorMsg(getResetErrorMessage(error));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh', padding: '2rem 1rem' }}>
       <div className="card" style={{ maxWidth: '400px', width: '100%', padding: '2.5rem 2rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem' }}>
           <ShoppingBag size={48} className="text-accent" style={{ marginBottom: '1rem' }} />
           <h1 className="text-accent" style={{ fontSize: '1.75rem', marginBottom: '0.5rem', fontWeight: 600 }}>
-            {mode === 'login' ? 'Welcome Back' : 'Create Account'}
+            {mode === 'login' ? 'Welcome Back' : mode === 'signup' ? 'Create Account' : 'Forgot Password?'}
           </h1>
           <p className="text-secondary text-sm text-center">
             {mode === 'login' ? 'Sign in to access your orders and saved items.' : 
-             'Join Iza Boutique for a premium shopping experience.'}
+             mode === 'signup' ? 'Join Iza Boutique for a premium shopping experience.' :
+             'Enter your email address and we\'ll send you a link to reset your password.'}
           </p>
         </div>
 
@@ -202,6 +247,12 @@ function LoginForm() {
             {errorMsg.includes('sign in instead') && mode !== 'login' && (
                <button type="button" onClick={() => { setMode('login'); setErrorMsg(''); }} style={{ background: '#b91c1c', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '4px', cursor: 'pointer', fontWeight: 500, alignSelf: 'center' }}>Sign In</button>
             )}
+          </div>
+        )}
+
+        {successMsg && (
+          <div style={{ padding: '1rem', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '0.5rem', fontSize: '0.875rem', marginBottom: '1.5rem', textAlign: 'center' }}>
+            <span>{successMsg}</span>
           </div>
         )}
 
@@ -242,6 +293,11 @@ function LoginForm() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              {mode === 'login' && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+                  <button type="button" onClick={() => { setMode('forgot'); setErrorMsg(''); setSuccessMsg(''); }} style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: '0.875rem', cursor: 'pointer', padding: 0 }}>Forgot Password?</button>
+                </div>
+              )}
             </div>
 
             {mode === 'signup' && (
@@ -283,8 +339,29 @@ function LoginForm() {
             </button>
           </form>
         )}
-        <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <>
+
+        {mode === 'forgot' && (
+          <form onSubmit={handleForgotPassword}>
+            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+              <label className="form-label" htmlFor="reset-email">Enter your email</label>
+              <input type="email" id="reset-email" name="email" className="form-input" placeholder="your@email.com" required />
+            </div>
+            
+            <button type="submit" className="btn-primary w-full" disabled={loading}>
+              {loading ? 'Processing...' : 'Send Reset Link'}
+            </button>
+            
+            <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
+              <button type="button" onClick={() => { setMode('login'); setErrorMsg(''); setSuccessMsg(''); }} style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 500 }}>
+                Back to Sign In
+              </button>
+            </div>
+          </form>
+        )}
+
+        {(mode === 'login' || mode === 'signup') && (
+          <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <>
             <div style={{ display: 'flex', alignItems: 'center', color: '#888', fontSize: '0.875rem' }}>
               <div style={{ flex: 1, height: '1px', backgroundColor: '#e5e7eb' }}></div>
               <span style={{ padding: '0 0.5rem' }}>OR</span>
@@ -313,8 +390,10 @@ function LoginForm() {
                 Already have an account? <button onClick={() => setMode('login')} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>Log in</button>
               </p>
             )}
+            )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
