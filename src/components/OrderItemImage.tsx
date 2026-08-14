@@ -57,9 +57,9 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
   }, [item.productImage, item.productId]);
 
   if (size === 'small') {
-    const smallStyle = { width: '36px', height: '36px', minWidth: '36px', borderRadius: '4px', objectFit: 'cover' as any, backgroundColor: '#262626' };
-    if (loading) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: '12px', height: '12px', border: '2px solid #555', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /></div>;
-    if (error || !imageUrl) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666' }}><ImageIcon size={16} /></div>;
+    const smallStyle = { width: '44px', height: '44px', minWidth: '44px', borderRadius: '6px', objectFit: 'cover' as any, backgroundColor: '#262626' };
+    if (loading) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: '16px', height: '16px', border: '2px solid #555', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /></div>;
+    if (error || !imageUrl) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666' }}><ImageIcon size={20} /></div>;
     return <img src={imageUrl} alt={item.productName || 'Product'} style={smallStyle} />;
   }
 

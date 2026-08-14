@@ -79,12 +79,12 @@ export default function AdminOrdersPage() {
                     </span>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', maxWidth: '140px' }}>
+                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', maxWidth: '160px' }}>
                       {order.items && order.items.slice(0, 3).map((item: any, i: number) => (
                         <OrderItemImage key={item.id || i} item={item} size="small" />
                       ))}
                       {order.items && order.items.length > 3 && (
-                        <div style={{ width: '36px', height: '36px', borderRadius: '4px', backgroundColor: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#999' }}>
+                        <div style={{ width: '44px', height: '44px', borderRadius: '6px', backgroundColor: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', color: '#999', fontWeight: 600 }}>
                           +{order.items.length - 3}
                         </div>
                       )}
