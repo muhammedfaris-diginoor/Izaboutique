@@ -18,6 +18,34 @@ import {
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 
+const getAuthErrorMessage = (error: any): string => {
+  if (!error || !error.code) return "Unable to sign in right now. Please try again.";
+  
+  switch (error.code) {
+    case 'auth/invalid-credential':
+      return "Account not found or the login details are incorrect. Please check your details or create an account.";
+    case 'auth/user-not-found':
+      return "No account found with these details. Please create an account first.";
+    case 'auth/wrong-password':
+      return "Incorrect password. Please check your password and try again.";
+    case 'auth/email-already-in-use':
+      return "An account with this email already exists. Please sign in instead.";
+    case 'auth/invalid-email':
+      return "Please enter a valid email address.";
+    case 'auth/weak-password':
+      return "Password is too weak. Please use a stronger password.";
+    case 'auth/too-many-requests':
+      return "Too many login attempts. Please wait a moment and try again.";
+    case 'auth/network-request-failed':
+      return "Network error. Please check your internet connection and try again.";
+    case 'auth/popup-closed-by-user':
+      return "Google sign-in was cancelled.";
+    case 'auth/popup-blocked':
+      return "Your browser blocked the Google sign-in popup. Please allow popups and try again.";
+    default:
+      return "Unable to sign in right now. Please try again.";
+  }
+};
 
 function LoginForm() {
   const router = useRouter();
@@ -56,7 +84,7 @@ function LoginForm() {
         }
       } catch (error: any) {
         console.error("Redirect sign-in error:", error);
-        setErrorMsg(error.message || 'Google Sign-In failed.');
+        setErrorMsg(getAuthErrorMessage(error));
       }
     };
     checkRedirect();
@@ -82,7 +110,7 @@ function LoginForm() {
       router.push(redirectUrl);
     } catch (error: any) {
       console.error(error);
-      setErrorMsg(error.message || 'Authentication failed. Please check your credentials.');
+      setErrorMsg(getAuthErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -114,12 +142,12 @@ function LoginForm() {
         const provider = new GoogleAuthProvider();
         signInWithRedirect(auth, provider).catch(err => {
           console.error(err);
-          setErrorMsg(err.message || 'Google Sign-In failed.');
+          setErrorMsg(getAuthErrorMessage(err));
           setLoading(false);
         });
       } else {
         console.error(error);
-        setErrorMsg(error.message || 'Google Sign-In failed.');
+        setErrorMsg(getAuthErrorMessage(error));
         setLoading(false);
       }
     }
@@ -161,7 +189,7 @@ function LoginForm() {
       setConfirmationResult(result);
     } catch (error: any) {
       console.error('Phone auth error:', error);
-      setErrorMsg(error.message || 'Failed to send verification code. Check phone number format.');
+      setErrorMsg(getAuthErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -175,9 +203,9 @@ function LoginForm() {
     try {
       await confirmationResult.confirm(verificationCode);
       router.push(redirectUrl);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      setErrorMsg('Invalid verification code.');
+      setErrorMsg(getAuthErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -199,8 +227,14 @@ function LoginForm() {
         </div>
 
         {errorMsg && (
-          <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '0.5rem', fontSize: '0.875rem', marginBottom: '1.5rem', textAlign: 'center' }}>
-            {errorMsg}
+          <div style={{ padding: '1rem', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '0.5rem', fontSize: '0.875rem', marginBottom: '1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <span>{errorMsg}</span>
+            {errorMsg.includes('create an account') && mode !== 'signup' && (
+               <button type="button" onClick={() => { setMode('signup'); setErrorMsg(''); }} style={{ background: '#b91c1c', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '4px', cursor: 'pointer', fontWeight: 500, alignSelf: 'center' }}>Create Account</button>
+            )}
+            {errorMsg.includes('sign in instead') && mode !== 'login' && (
+               <button type="button" onClick={() => { setMode('login'); setErrorMsg(''); }} style={{ background: '#b91c1c', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '4px', cursor: 'pointer', fontWeight: 500, alignSelf: 'center' }}>Sign In</button>
+            )}
           </div>
         )}
 

@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
       if (error.code === 'auth/invalid-credential') {
         setErrorMsg('Invalid email or password.');
       } else {
-        setErrorMsg(error.message || 'Authentication failed.');
+        setErrorMsg('Authentication failed. Please try again.');
       }
       setPending(false);
     }
