@@ -36,7 +36,22 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
         if (productSnap.exists()) {
           const data = productSnap.data();
           if (isMounted) {
-            setImageUrl(data.image || (data.images && data.images[0]) || null);
+            let parsedUrl = data.image || null;
+            if (!parsedUrl && data.images) {
+              if (typeof data.images === 'string') {
+                if (data.images.trim().startsWith('[')) {
+                  try {
+                    const parsedArray = JSON.parse(data.images);
+                    parsedUrl = parsedArray[0] || null;
+                  } catch (e) {}
+                } else {
+                  parsedUrl = data.images.trim();
+                }
+              } else if (Array.isArray(data.images)) {
+                parsedUrl = data.images[0] || null;
+              }
+            }
+            setImageUrl(parsedUrl);
           }
         } else {
           if (isMounted) setError(true);
@@ -58,8 +73,10 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
 
   if (size === 'small') {
     const smallStyle = { width: '44px', height: '44px', minWidth: '44px', borderRadius: '6px', objectFit: 'cover' as any, backgroundColor: '#262626' };
+    const isValidUrlSmall = imageUrl && typeof imageUrl === 'string' && (imageUrl.startsWith('http') || imageUrl.startsWith('/'));
+    
     if (loading) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: '16px', height: '16px', border: '2px solid #555', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /></div>;
-    if (error || !imageUrl) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666' }}><ImageIcon size={20} /></div>;
+    if (error || !isValidUrlSmall) return <div style={{ ...smallStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666' }}><ImageIcon size={20} /></div>;
     return <img src={imageUrl} alt={item.productName || 'Product'} style={smallStyle} />;
   }
 
@@ -71,7 +88,9 @@ export default function OrderItemImage({ item, size = 'large' }: OrderItemImageP
     );
   }
 
-  if (error || !imageUrl) {
+  const isValidUrl = imageUrl && typeof imageUrl === 'string' && (imageUrl.startsWith('http') || imageUrl.startsWith('/'));
+
+  if (error || !isValidUrl) {
     return (
       <div className="order-image-large" style={{ color: '#666' }}>
         <ImageIcon size={32} />
