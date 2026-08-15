@@ -88,6 +88,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     const orderRef = await addDoc(collection(db, 'orders'), {
       orderNumber,
       subtotal,
+      deliveryMethodId: checkoutData.deliveryMethodId || null,
       deliveryMethod: checkoutData.deliveryMethod,
       deliveryCharge: Number(checkoutData.deliveryCharge),
       total,

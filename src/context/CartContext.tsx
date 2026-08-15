@@ -27,6 +27,7 @@ export interface CartItem {
 }
 
 export interface CheckoutData {
+  deliveryMethodId?: string;
   deliveryMethod: string;
   deliveryCharge: number;
   address?: {

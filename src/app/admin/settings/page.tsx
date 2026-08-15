@@ -1,0 +1,390 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { db } from '@/firebase/firebase';
+import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { Plus, Edit2, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
+
+interface DeliveryMethod {
+  id: string;
+  name: string;
+  description: string;
+  charge: number;
+  enabled: boolean;
+  sortOrder: number;
+}
+
+export default function SettingsPage() {
+  const [methods, setMethods] = useState<DeliveryMethod[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  
+  const [formData, setFormData] = useState<Partial<DeliveryMethod>>({
+    name: '',
+    description: '',
+    charge: 0,
+    enabled: true,
+  });
+  const [editId, setEditId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetchMethods();
+  }, []);
+
+  const fetchMethods = async () => {
+    try {
+      const q = query(collection(db, 'deliveryMethods'), orderBy('sortOrder', 'asc'));
+      const snapshot = await getDocs(q);
+      const data = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as DeliveryMethod[];
+      
+      setMethods(data);
+    } catch (error) {
+      console.error('Error fetching delivery methods:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenModal = (method?: DeliveryMethod) => {
+    if (method) {
+      setEditId(method.id);
+      setFormData(method);
+    } else {
+      setEditId(null);
+      setFormData({
+        name: '',
+        description: '',
+        charge: 0,
+        enabled: true,
+      });
+    }
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setEditId(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name?.trim()) {
+      alert('Name is required');
+      return;
+    }
+    if (formData.charge === undefined || formData.charge < 0) {
+      alert('Charge must be a valid non-negative number');
+      return;
+    }
+
+    // Check for duplicates
+    const duplicate = methods.find(m => 
+      m.name.toLowerCase() === formData.name!.toLowerCase() && m.id !== editId
+    );
+    if (duplicate) {
+      alert('A delivery method with this name already exists');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      if (editId) {
+        await updateDoc(doc(db, 'deliveryMethods', editId), {
+          ...formData,
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        const nextOrder = methods.length > 0 ? Math.max(...methods.map(m => m.sortOrder)) + 1 : 1;
+        await addDoc(collection(db, 'deliveryMethods'), {
+          ...formData,
+          sortOrder: nextOrder,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      
+      await fetchMethods();
+      handleCloseModal();
+    } catch (error) {
+      console.error('Error saving delivery method:', error);
+      alert('Failed to save delivery method');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (window.confirm(`Are you sure you want to remove the delivery method "${name}"?`)) {
+      try {
+        await deleteDoc(doc(db, 'deliveryMethods', id));
+        await fetchMethods();
+      } catch (error) {
+        console.error('Error deleting delivery method:', error);
+        alert('Failed to delete delivery method');
+      }
+    }
+  };
+
+  const toggleEnabled = async (id: string, currentStatus: boolean) => {
+    try {
+      // Optimistic UI update
+      setMethods(methods.map(m => m.id === id ? { ...m, enabled: !currentStatus } : m));
+      await updateDoc(doc(db, 'deliveryMethods', id), {
+        enabled: !currentStatus,
+        updatedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error('Error toggling enabled status:', error);
+      await fetchMethods(); // Revert on failure
+    }
+  };
+
+  const moveOrder = async (index: number, direction: 'up' | 'down') => {
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === methods.length - 1) return;
+
+    const newMethods = [...methods];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    
+    // Swap the elements
+    const temp = newMethods[index];
+    newMethods[index] = newMethods[targetIndex];
+    newMethods[targetIndex] = temp;
+    
+    // Assign new sortOrders based on their array position
+    const updatedMethods = newMethods.map((m, i) => ({ ...m, sortOrder: i + 1 }));
+    
+    // Optimistic UI update
+    setMethods(updatedMethods);
+
+    try {
+      // Batch update or sequential update
+      const promises = [
+        updateDoc(doc(db, 'deliveryMethods', newMethods[index].id), { sortOrder: updatedMethods[index].sortOrder }),
+        updateDoc(doc(db, 'deliveryMethods', newMethods[targetIndex].id), { sortOrder: updatedMethods[targetIndex].sortOrder })
+      ];
+      await Promise.all(promises);
+    } catch (error) {
+      console.error('Error updating sort order:', error);
+      await fetchMethods(); // Revert on failure
+    }
+  };
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5' }}>Delivery Methods</h1>
+        <button 
+          onClick={() => handleOpenModal()} 
+          className="admin-btn-primary"
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', borderRadius: '8px', background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer' }}
+        >
+          <Plus size={20} />
+          Add Delivery Method
+        </button>
+      </div>
+
+      <div className="admin-table-container">
+        {loading ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#888' }}>Loading delivery methods...</div>
+        ) : methods.length === 0 ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#888' }}>
+            <p>No delivery methods configured yet.</p>
+            <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Add a delivery method so customers can check out.</p>
+          </div>
+        ) : (
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Charge</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {methods.map((method, index) => (
+                <tr key={method.id} style={{ opacity: method.enabled ? 1 : 0.6 }}>
+                  <td>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <button 
+                        onClick={() => moveOrder(index, 'up')} 
+                        disabled={index === 0}
+                        style={{ background: 'transparent', border: 'none', color: index === 0 ? '#444' : '#888', cursor: index === 0 ? 'default' : 'pointer' }}
+                      >
+                        <ArrowUp size={16} />
+                      </button>
+                      <button 
+                        onClick={() => moveOrder(index, 'down')} 
+                        disabled={index === methods.length - 1}
+                        style={{ background: 'transparent', border: 'none', color: index === methods.length - 1 ? '#444' : '#888', cursor: index === methods.length - 1 ? 'default' : 'pointer' }}
+                      >
+                        <ArrowDown size={16} />
+                      </button>
+                    </div>
+                  </td>
+                  <td style={{ fontWeight: 500, color: '#fff' }}>{method.name}</td>
+                  <td style={{ color: '#aaa', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {method.description || '-'}
+                  </td>
+                  <td style={{ fontWeight: 600, color: '#C8A96B' }}>
+                    {method.charge === 0 ? 'Free' : `₹${method.charge}`}
+                  </td>
+                  <td>
+                    <button 
+                      onClick={() => toggleEnabled(method.id, method.enabled)}
+                      style={{ 
+                        background: method.enabled ? 'rgba(46, 213, 115, 0.15)' : 'rgba(255, 71, 87, 0.15)',
+                        color: method.enabled ? '#2ed573' : '#ff4757',
+                        border: '1px solid ' + (method.enabled ? 'rgba(46, 213, 115, 0.3)' : 'rgba(255, 71, 87, 0.3)'),
+                        padding: '4px 12px',
+                        borderRadius: '20px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {method.enabled ? 'ON' : 'OFF'}
+                    </button>
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                      <button 
+                        onClick={() => handleOpenModal(method)}
+                        style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}
+                        title="Edit"
+                      >
+                        <Edit2 size={18} />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(method.id, method.name)}
+                        style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer' }}
+                        title="Delete"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Modal */}
+      {showModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#121212',
+            padding: '2rem',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: '500px',
+            border: '1px solid #333'
+          }}>
+            <h2 style={{ marginBottom: '1.5rem', color: '#fff', fontSize: '1.4rem' }}>
+              {editId ? 'Edit Delivery Method' : 'Add Delivery Method'}
+            </h2>
+            <form onSubmit={handleSubmit}>
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Delivery Method Name</label>
+                <input 
+                  type="text" 
+                  value={formData.name} 
+                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  required
+                  placeholder="e.g. Home Delivery"
+                  style={{
+                    width: '100%', padding: '0.75rem', borderRadius: '8px',
+                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Description (Optional)</label>
+                <input 
+                  type="text" 
+                  value={formData.description} 
+                  onChange={e => setFormData({...formData, description: e.target.value})}
+                  placeholder="e.g. Delivered to your address"
+                  style={{
+                    width: '100%', padding: '0.75rem', borderRadius: '8px',
+                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Delivery Charge (₹)</label>
+                <input 
+                  type="number" 
+                  value={formData.charge} 
+                  onChange={e => setFormData({...formData, charge: parseFloat(e.target.value) || 0})}
+                  required
+                  min="0"
+                  step="0.01"
+                  style={{
+                    width: '100%', padding: '0.75rem', borderRadius: '8px',
+                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <label style={{ color: '#aaa' }}>Enabled</label>
+                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.5rem' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={formData.enabled} 
+                    onChange={e => setFormData({...formData, enabled: e.target.checked})}
+                    style={{ width: '18px', height: '18px' }}
+                  />
+                  <span style={{ color: formData.enabled ? '#2ed573' : '#aaa' }}>
+                    {formData.enabled ? 'ON' : 'OFF'}
+                  </span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+                <button 
+                  type="button" 
+                  onClick={handleCloseModal}
+                  style={{
+                    padding: '0.75rem 1.5rem', borderRadius: '8px',
+                    background: 'transparent', border: '1px solid #444', color: '#ccc', cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  style={{
+                    padding: '0.75rem 1.5rem', borderRadius: '8px',
+                    background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer',
+                    opacity: isSubmitting ? 0.7 : 1
+                  }}
+                >
+                  {isSubmitting ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

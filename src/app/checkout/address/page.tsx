@@ -11,13 +11,15 @@ export default function AddressPage() {
   const router = useRouter();
   const { checkoutData, updateCheckoutData, cart } = useCart();
 
-  if (cart.length === 0) {
-    router.push('/cart');
-    return null;
-  }
+  useEffect(() => {
+    if (cart.length === 0) {
+      router.push('/cart');
+    } else if (checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
+      router.push('/checkout/preview');
+    }
+  }, [cart, checkoutData.deliveryMethod, router]);
 
-  if (checkoutData.deliveryMethod === 'Store Pickup') {
-    router.push('/checkout/preview');
+  if (cart.length === 0 || checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
     return null;
   }
 
