@@ -31,20 +31,23 @@ export default function DeliveryPage() {
       try {
         const q = query(
           collection(db, 'metadata/settings/deliveryMethods'), 
-          where('enabled', '==', true),
           orderBy('sortOrder', 'asc')
         );
         const snapshot = await getDocs(q);
-        const fetchedMethods = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as DeliveryMethod[];
+        const fetchedMethods = snapshot.docs
+          .map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as DeliveryMethod[];
         
-        setMethods(fetchedMethods);
+        // Filter enabled methods on the client to avoid Firestore composite index requirement
+        const activeMethods = fetchedMethods.filter(m => m.enabled === true);
+        
+        setMethods(activeMethods);
         
         // Auto-select first option if none is selected
-        if (!selected && fetchedMethods.length > 0) {
-          setSelected(fetchedMethods[0].id);
+        if (!selected && activeMethods.length > 0) {
+          setSelected(activeMethods[0].id);
         }
       } catch (error) {
         console.error('Error fetching delivery methods:', error);
