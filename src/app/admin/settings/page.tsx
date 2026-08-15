@@ -34,7 +34,7 @@ export default function SettingsPage() {
 
   const fetchMethods = async () => {
     try {
-      const q = query(collection(db, 'deliveryMethods'), orderBy('sortOrder', 'asc'));
+      const q = query(collection(db, 'metadata/settings/deliveryMethods'), orderBy('sortOrder', 'asc'));
       const snapshot = await getDocs(q);
       const data = snapshot.docs.map(doc => ({
         id: doc.id,
@@ -93,13 +93,13 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     try {
       if (editId) {
-        await updateDoc(doc(db, 'deliveryMethods', editId), {
+        await updateDoc(doc(db, 'metadata/settings/deliveryMethods', editId), {
           ...formData,
           updatedAt: serverTimestamp()
         });
       } else {
         const nextOrder = methods.length > 0 ? Math.max(...methods.map(m => m.sortOrder)) + 1 : 1;
-        await addDoc(collection(db, 'deliveryMethods'), {
+        await addDoc(collection(db, 'metadata/settings/deliveryMethods'), {
           ...formData,
           sortOrder: nextOrder,
           createdAt: serverTimestamp(),
@@ -120,7 +120,7 @@ export default function SettingsPage() {
   const handleDelete = async (id: string, name: string) => {
     if (window.confirm(`Are you sure you want to remove the delivery method "${name}"?`)) {
       try {
-        await deleteDoc(doc(db, 'deliveryMethods', id));
+        await deleteDoc(doc(db, 'metadata/settings/deliveryMethods', id));
         await fetchMethods();
       } catch (error) {
         console.error('Error deleting delivery method:', error);
@@ -133,7 +133,7 @@ export default function SettingsPage() {
     try {
       // Optimistic UI update
       setMethods(methods.map(m => m.id === id ? { ...m, enabled: !currentStatus } : m));
-      await updateDoc(doc(db, 'deliveryMethods', id), {
+      await updateDoc(doc(db, 'metadata/settings/deliveryMethods', id), {
         enabled: !currentStatus,
         updatedAt: serverTimestamp()
       });
@@ -164,8 +164,8 @@ export default function SettingsPage() {
     try {
       // Batch update or sequential update
       const promises = [
-        updateDoc(doc(db, 'deliveryMethods', newMethods[index].id), { sortOrder: updatedMethods[index].sortOrder }),
-        updateDoc(doc(db, 'deliveryMethods', newMethods[targetIndex].id), { sortOrder: updatedMethods[targetIndex].sortOrder })
+        updateDoc(doc(db, 'metadata/settings/deliveryMethods', newMethods[index].id), { sortOrder: updatedMethods[index].sortOrder }),
+        updateDoc(doc(db, 'metadata/settings/deliveryMethods', newMethods[targetIndex].id), { sortOrder: updatedMethods[targetIndex].sortOrder })
       ];
       await Promise.all(promises);
     } catch (error) {

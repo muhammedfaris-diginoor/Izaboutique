@@ -30,7 +30,7 @@ export default function DeliveryPage() {
     const fetchMethods = async () => {
       try {
         const q = query(
-          collection(db, 'deliveryMethods'), 
+          collection(db, 'metadata/settings/deliveryMethods'), 
           where('enabled', '==', true),
           orderBy('sortOrder', 'asc')
         );
