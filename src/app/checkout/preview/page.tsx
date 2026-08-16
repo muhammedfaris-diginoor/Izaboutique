@@ -15,12 +15,16 @@ export default function PreviewPage() {
   useEffect(() => {
     if (cart.length === 0 && !successData) {
       router.replace('/cart');
+    } else if (!checkoutData.address || !checkoutData.address.name) {
+      router.replace('/checkout/address');
+    } else if (!checkoutData.deliveryMethodId) {
+      router.replace('/checkout/delivery');
     } else if (!checkoutData.paymentMethodId && !successData) {
       router.replace('/checkout/payment');
     }
-  }, [cart, checkoutData.paymentMethodId, successData, router]);
+  }, [cart, checkoutData.address, checkoutData.deliveryMethodId, checkoutData.paymentMethodId, successData, router]);
 
-  if ((cart.length === 0 || !checkoutData.paymentMethodId) && !successData) return null;
+  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) && !successData) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);

@@ -33,6 +33,11 @@ export default function PaymentPage() {
       return;
     }
 
+    if (!checkoutData.address || !checkoutData.address.name || !checkoutData.address.phone || !checkoutData.address.address || !checkoutData.address.city || !checkoutData.address.district || !checkoutData.address.state || !checkoutData.address.pincode) {
+      router.replace('/checkout/address');
+      return;
+    }
+
     const fetchMethods = async () => {
       try {
         const q = query(
@@ -65,7 +70,7 @@ export default function PaymentPage() {
     fetchMethods();
   }, [cart, checkoutData.deliveryMethodId, router, selected]);
 
-  if (cart.length === 0) return null;
+  if (cart.length === 0 || !checkoutData.deliveryMethodId || !checkoutData.address || !checkoutData.address.name) return null;
 
   const handleNext = () => {
     if (!selected) {

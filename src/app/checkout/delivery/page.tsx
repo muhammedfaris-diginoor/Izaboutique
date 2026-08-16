@@ -26,6 +26,11 @@ export default function DeliveryPage() {
       router.replace('/cart');
       return;
     }
+
+    if (!checkoutData.address || !checkoutData.address.name || !checkoutData.address.phone || !checkoutData.address.address || !checkoutData.address.city || !checkoutData.address.district || !checkoutData.address.state || !checkoutData.address.pincode) {
+      router.replace('/checkout/address');
+      return;
+    }
     
     const fetchMethods = async () => {
       try {
@@ -59,7 +64,7 @@ export default function DeliveryPage() {
     fetchMethods();
   }, [cart, router, selected]);
 
-  if (cart.length === 0) return null;
+  if (cart.length === 0 || !checkoutData.address || !checkoutData.address.name) return null;
 
   const handleNext = () => {
     const option = methods.find(o => o.id === selected);

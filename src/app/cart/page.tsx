@@ -86,7 +86,7 @@ export default function CartPage() {
             <span>₹{cartTotal.toFixed(2)}</span>
           </div>
           
-          <Link href="/checkout/delivery" className="btn-primary checkout-btn">
+          <Link href="/checkout/address" className="btn-primary checkout-btn">
             Proceed to Checkout
           </Link>
         </div>
