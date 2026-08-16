@@ -33,9 +33,14 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     msg += `*Delivery:* ${checkoutData.deliveryMethod}\n`;
     
     if (checkoutData.address) {
+      msg += `*DELIVERY ADDRESS*\n\n`;
       msg += `*Name:* ${checkoutData.address.name}\n`;
       msg += `*Phone:* ${checkoutData.address.phone}\n`;
-      msg += `*Address:* ${checkoutData.address.address}, ${checkoutData.address.city}, ${checkoutData.address.state} - ${checkoutData.address.pincode}\n\n`;
+      msg += `*Address:* ${checkoutData.address.address}\n`;
+      msg += `*City / Town:* ${checkoutData.address.city}\n`;
+      msg += `*District:* ${checkoutData.address.district}\n`;
+      msg += `*State:* ${checkoutData.address.state}\n`;
+      msg += `*Pincode:* ${checkoutData.address.pincode}\n\n`;
     }
 
     msg += `*Items:*\n`;
