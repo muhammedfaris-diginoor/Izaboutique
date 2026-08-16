@@ -14,6 +14,14 @@ interface DeliveryMethod {
   sortOrder: number;
 }
 
+interface PaymentMethod {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+  sortOrder: number;
+}
+
 export default function SettingsPage() {
   const [methods, setMethods] = useState<DeliveryMethod[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +38,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     fetchMethods();
+    fetchPaymentMethods();
   }, []);
 
   const fetchMethods = async () => {
@@ -174,8 +183,159 @@ export default function SettingsPage() {
     }
   };
 
+  // ==========================================
+  // PAYMENT METHODS LOGIC
+  // ==========================================
+  
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [paymentLoading, setPaymentLoading] = useState(true);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentFormData, setPaymentFormData] = useState<Partial<PaymentMethod>>({
+    name: '',
+    description: '',
+    enabled: true,
+  });
+  const [paymentEditId, setPaymentEditId] = useState<string | null>(null);
+  const [paymentIsSubmitting, setPaymentIsSubmitting] = useState(false);
+
+  const fetchPaymentMethods = async () => {
+    try {
+      const q = query(collection(db, 'metadata/settings/paymentMethods'), orderBy('sortOrder', 'asc'));
+      const snapshot = await getDocs(q);
+      const data = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as PaymentMethod[];
+      
+      setPaymentMethods(data);
+    } catch (error) {
+      console.error('Error fetching payment methods:', error);
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const handleOpenPaymentModal = (method?: PaymentMethod) => {
+    if (method) {
+      setPaymentEditId(method.id);
+      setPaymentFormData(method);
+    } else {
+      setPaymentEditId(null);
+      setPaymentFormData({
+        name: '',
+        description: '',
+        enabled: true,
+      });
+    }
+    setShowPaymentModal(true);
+  };
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false);
+    setPaymentEditId(null);
+  };
+
+  const handlePaymentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!paymentFormData.name?.trim()) {
+      alert('Name is required');
+      return;
+    }
+
+    // Check for duplicates
+    const duplicate = paymentMethods.find(m => 
+      m.name.toLowerCase() === paymentFormData.name!.toLowerCase() && m.id !== paymentEditId
+    );
+    if (duplicate) {
+      alert('A payment method with this name already exists');
+      return;
+    }
+
+    setPaymentIsSubmitting(true);
+    try {
+      if (paymentEditId) {
+        await updateDoc(doc(db, 'metadata/settings/paymentMethods', paymentEditId), {
+          ...paymentFormData,
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        const nextOrder = paymentMethods.length > 0 ? Math.max(...paymentMethods.map(m => m.sortOrder)) + 1 : 1;
+        await addDoc(collection(db, 'metadata/settings/paymentMethods'), {
+          ...paymentFormData,
+          sortOrder: nextOrder,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      
+      await fetchPaymentMethods();
+      handleClosePaymentModal();
+    } catch (error) {
+      console.error('Error saving payment method:', error);
+      alert('Failed to save payment method');
+    } finally {
+      setPaymentIsSubmitting(false);
+    }
+  };
+
+  const handlePaymentDelete = async (id: string, name: string) => {
+    if (window.confirm(`Are you sure you want to remove the payment method "${name}"?`)) {
+      try {
+        await deleteDoc(doc(db, 'metadata/settings/paymentMethods', id));
+        await fetchPaymentMethods();
+      } catch (error) {
+        console.error('Error deleting payment method:', error);
+        alert('Failed to delete payment method');
+      }
+    }
+  };
+
+  const togglePaymentEnabled = async (id: string, currentStatus: boolean) => {
+    try {
+      // Optimistic UI update
+      setPaymentMethods(paymentMethods.map(m => m.id === id ? { ...m, enabled: !currentStatus } : m));
+      await updateDoc(doc(db, 'metadata/settings/paymentMethods', id), {
+        enabled: !currentStatus,
+        updatedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error('Error toggling enabled status:', error);
+      await fetchPaymentMethods(); // Revert on failure
+    }
+  };
+
+  const movePaymentOrder = async (index: number, direction: 'up' | 'down') => {
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === paymentMethods.length - 1) return;
+
+    const newMethods = [...paymentMethods];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    
+    // Swap the elements
+    const temp = newMethods[index];
+    newMethods[index] = newMethods[targetIndex];
+    newMethods[targetIndex] = temp;
+    
+    // Assign new sortOrders based on their array position
+    const updatedMethods = newMethods.map((m, i) => ({ ...m, sortOrder: i + 1 }));
+    
+    // Optimistic UI update
+    setPaymentMethods(updatedMethods);
+
+    try {
+      const promises = [
+        updateDoc(doc(db, 'metadata/settings/paymentMethods', newMethods[index].id), { sortOrder: updatedMethods[index].sortOrder }),
+        updateDoc(doc(db, 'metadata/settings/paymentMethods', newMethods[targetIndex].id), { sortOrder: updatedMethods[targetIndex].sortOrder })
+      ];
+      await Promise.all(promises);
+    } catch (error) {
+      console.error('Error updating sort order:', error);
+      await fetchPaymentMethods(); // Revert on failure
+    }
+  };
+
   return (
-    <div>
+    <div style={{ paddingBottom: '2rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5' }}>Delivery Methods</h1>
         <button 
@@ -278,7 +438,105 @@ export default function SettingsPage() {
         )}
       </div>
 
-      {/* Modal */}
+      <div style={{ marginTop: '4rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5' }}>Payment Methods</h1>
+        <button 
+          onClick={() => handleOpenPaymentModal()} 
+          className="admin-btn-primary"
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', borderRadius: '8px', background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer' }}
+        >
+          <Plus size={20} />
+          Add Payment Method
+        </button>
+      </div>
+
+      <div className="admin-table-container">
+        {paymentLoading ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#888' }}>Loading payment methods...</div>
+        ) : paymentMethods.length === 0 ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#888' }}>
+            <p>No payment methods configured yet.</p>
+            <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Add a payment method so customers can check out.</p>
+          </div>
+        ) : (
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paymentMethods.map((method, index) => (
+                <tr key={method.id} style={{ opacity: method.enabled ? 1 : 0.6 }}>
+                  <td>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <button 
+                        onClick={() => movePaymentOrder(index, 'up')} 
+                        disabled={index === 0}
+                        style={{ background: 'transparent', border: 'none', color: index === 0 ? '#444' : '#888', cursor: index === 0 ? 'default' : 'pointer' }}
+                      >
+                        <ArrowUp size={16} />
+                      </button>
+                      <button 
+                        onClick={() => movePaymentOrder(index, 'down')} 
+                        disabled={index === paymentMethods.length - 1}
+                        style={{ background: 'transparent', border: 'none', color: index === paymentMethods.length - 1 ? '#444' : '#888', cursor: index === paymentMethods.length - 1 ? 'default' : 'pointer' }}
+                      >
+                        <ArrowDown size={16} />
+                      </button>
+                    </div>
+                  </td>
+                  <td style={{ fontWeight: 500, color: '#fff' }}>{method.name}</td>
+                  <td style={{ color: '#aaa', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {method.description || '-'}
+                  </td>
+                  <td>
+                    <button 
+                      onClick={() => togglePaymentEnabled(method.id, method.enabled)}
+                      style={{ 
+                        background: method.enabled ? 'rgba(46, 213, 115, 0.15)' : 'rgba(255, 71, 87, 0.15)',
+                        color: method.enabled ? '#2ed573' : '#ff4757',
+                        border: '1px solid ' + (method.enabled ? 'rgba(46, 213, 115, 0.3)' : 'rgba(255, 71, 87, 0.3)'),
+                        padding: '4px 12px',
+                        borderRadius: '20px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {method.enabled ? 'ON' : 'OFF'}
+                    </button>
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                      <button 
+                        onClick={() => handleOpenPaymentModal(method)}
+                        style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}
+                        title="Edit"
+                      >
+                        <Edit2 size={18} />
+                      </button>
+                      <button 
+                        onClick={() => handlePaymentDelete(method.id, method.name)}
+                        style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer' }}
+                        title="Delete"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Delivery Modal */}
       {showModal && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
@@ -379,6 +637,98 @@ export default function SettingsPage() {
                   }}
                 >
                   {isSubmitting ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#121212',
+            padding: '2rem',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: '500px',
+            border: '1px solid #333'
+          }}>
+            <h2 style={{ marginBottom: '1.5rem', color: '#fff', fontSize: '1.4rem' }}>
+              {paymentEditId ? 'Edit Payment Method' : 'Add Payment Method'}
+            </h2>
+            <form onSubmit={handlePaymentSubmit}>
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Payment Method Name</label>
+                <input 
+                  type="text" 
+                  value={paymentFormData.name} 
+                  onChange={e => setPaymentFormData({...paymentFormData, name: e.target.value})}
+                  required
+                  placeholder="e.g. UPI Payment"
+                  style={{
+                    width: '100%', padding: '0.75rem', borderRadius: '8px',
+                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Description (Optional)</label>
+                <input 
+                  type="text" 
+                  value={paymentFormData.description} 
+                  onChange={e => setPaymentFormData({...paymentFormData, description: e.target.value})}
+                  placeholder="e.g. Pay securely via UPI"
+                  style={{
+                    width: '100%', padding: '0.75rem', borderRadius: '8px',
+                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <label style={{ color: '#aaa' }}>Enabled</label>
+                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.5rem' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={paymentFormData.enabled} 
+                    onChange={e => setPaymentFormData({...paymentFormData, enabled: e.target.checked})}
+                    style={{ width: '18px', height: '18px' }}
+                  />
+                  <span style={{ color: paymentFormData.enabled ? '#2ed573' : '#aaa' }}>
+                    {paymentFormData.enabled ? 'ON' : 'OFF'}
+                  </span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+                <button 
+                  type="button" 
+                  onClick={handleClosePaymentModal}
+                  style={{
+                    padding: '0.75rem 1.5rem', borderRadius: '8px',
+                    background: 'transparent', border: '1px solid #444', color: '#ccc', cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={paymentIsSubmitting}
+                  style={{
+                    padding: '0.75rem 1.5rem', borderRadius: '8px',
+                    background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer',
+                    opacity: paymentIsSubmitting ? 0.7 : 1
+                  }}
+                >
+                  {paymentIsSubmitting ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </form>

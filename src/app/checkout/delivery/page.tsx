@@ -75,7 +75,7 @@ export default function DeliveryPage() {
       // Since it's dynamic now, maybe we route to preview if the delivery charge is 0 or name contains "Pickup".
       // Let's use name inclusion for "Pickup" to skip address if they want, or just always ask for address unless it says Pickup.
       if (option.name.toLowerCase().includes('pickup')) {
-        router.push('/checkout/preview');
+        router.push('/checkout/payment');
       } else {
         router.push('/checkout/address');
       }

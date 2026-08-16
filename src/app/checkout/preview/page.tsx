@@ -15,10 +15,12 @@ export default function PreviewPage() {
   useEffect(() => {
     if (cart.length === 0 && !successData) {
       router.replace('/cart');
+    } else if (!checkoutData.paymentMethodId && !successData) {
+      router.replace('/checkout/payment');
     }
-  }, [cart, successData, router]);
+  }, [cart, checkoutData.paymentMethodId, successData, router]);
 
-  if (cart.length === 0 && !successData) return null;
+  if ((cart.length === 0 || !checkoutData.paymentMethodId) && !successData) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
@@ -92,6 +94,16 @@ export default function PreviewPage() {
         )}
       </div>
 
+      <div className="mb-6">
+        <h3 className="mb-2 text-accent">Payment</h3>
+        <p>{checkoutData.paymentMethodName}</p>
+        {checkoutData.paymentMethodName?.toLowerCase().includes('upi') || checkoutData.paymentMethodName?.toLowerCase().includes('bank transfer') ? (
+           <p className="mt-1 text-sm text-secondary">
+             Important: For {checkoutData.paymentMethodName} details, please contact us on WhatsApp before making the payment.
+           </p>
+        ) : null}
+      </div>
+
       <div className="border-t border-border pt-4 mb-8">
         <div className="flex justify-between font-bold text-xl">
           <span>Total</span>
@@ -100,7 +112,7 @@ export default function PreviewPage() {
       </div>
 
       <div className="form-actions">
-        <button onClick={() => router.back()} className="btn-outline">Back</button>
+        <button onClick={() => router.push('/checkout/payment')} className="btn-outline">Back</button>
         <button onClick={handleConfirm} disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? 'Processing...' : 'Confirm Order & WhatsApp'}
         </button>

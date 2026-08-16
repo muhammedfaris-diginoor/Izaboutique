@@ -29,6 +29,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
 
     // Calculate WhatsApp Message
     let msg = `*New Order: ${orderNumber}*\n\n`;
+    msg += `*Payment Method:* ${checkoutData.paymentMethodName || 'Not recorded'}\n`;
     msg += `*Delivery:* ${checkoutData.deliveryMethod}\n`;
     
     if (checkoutData.address) {
@@ -91,9 +92,11 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       deliveryMethodId: checkoutData.deliveryMethodId || null,
       deliveryMethod: checkoutData.deliveryMethod,
       deliveryCharge: Number(checkoutData.deliveryCharge),
+      paymentMethodId: checkoutData.paymentMethodId || null,
+      paymentMethodName: checkoutData.paymentMethodName || 'Payment method not recorded',
       total,
       orderStatus: 'Confirmation Pending',
-      paymentStatus: 'Payment Pending',
+      paymentStatus: 'pending',
       whatsappStatus: 'WhatsApp Sent',
       items: orderItemsData,
       address: checkoutData.address || null,

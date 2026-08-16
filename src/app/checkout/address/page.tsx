@@ -15,7 +15,7 @@ export default function AddressPage() {
     if (cart.length === 0) {
       router.push('/cart');
     } else if (checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
-      router.push('/checkout/preview');
+      router.push('/checkout/payment');
     }
   }, [cart, checkoutData.deliveryMethod, router]);
 
@@ -69,7 +69,7 @@ export default function AddressPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateCheckoutData({ address: formData });
-    router.push('/checkout/preview');
+    router.push('/checkout/payment');
   };
 
   return (

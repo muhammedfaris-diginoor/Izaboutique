@@ -30,6 +30,8 @@ export interface CheckoutData {
   deliveryMethodId?: string;
   deliveryMethod: string;
   deliveryCharge: number;
+  paymentMethodId?: string;
+  paymentMethodName?: string;
   address?: {
     name: string;
     phone: string;

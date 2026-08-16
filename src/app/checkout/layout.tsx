@@ -11,6 +11,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
   const steps = [
     { name: 'Delivery', path: '/checkout/delivery' },
     { name: 'Address', path: '/checkout/address' },
+    { name: 'Payment', path: '/checkout/payment' },
     { name: 'Preview', path: '/checkout/preview' }
   ];
 
