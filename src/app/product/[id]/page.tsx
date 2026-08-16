@@ -14,6 +14,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedSize, setSelectedSize] = useState<string>('');
 
   useEffect(() => {
     async function fetchProduct() {
@@ -101,7 +102,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <div className="product-info-panel">
           <p className="product-category">{product.categoryId}</p>
           <h1 className="product-title">{product.name}</h1>
-          <p className="product-price-large">₹{Number(product.price).toFixed(2)}</p>
+          <p className="product-price-large">₹{(Number(product.price) + (selectedSize === '8 month - 1 year' ? 100 : 0)).toFixed(2)}</p>
           
           {(product.stock !== undefined && product.stock > 0) && (
             <>
@@ -136,6 +137,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               presetSizes={presetSizes}
               customSizeEnabled={product.customSizeEnabled !== false}
               isBabyProduct={isBabyProduct}
+              onSizeChange={setSelectedSize}
             />
           )}
         </div>

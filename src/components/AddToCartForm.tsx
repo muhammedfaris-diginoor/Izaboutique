@@ -18,9 +18,10 @@ interface AddToCartFormProps {
   presetSizes: string[];
   customSizeEnabled: boolean;
   isBabyProduct?: boolean;
+  onSizeChange?: (size: string) => void;
 }
 
-export default function AddToCartForm({ product, presetSizes, customSizeEnabled, isBabyProduct }: AddToCartFormProps) {
+export default function AddToCartForm({ product, presetSizes, customSizeEnabled, isBabyProduct, onSizeChange }: AddToCartFormProps) {
   const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [babyWeight, setBabyWeight] = useState<string>('');
@@ -40,6 +41,11 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled,
   const router = useRouter();
 
   const [actionType, setActionType] = useState<'cart' | 'order'>('cart');
+
+  const handleSizeChange = (size: string) => {
+    setSelectedSize(size);
+    if (onSizeChange) onSizeChange(size);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,9 +82,14 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled,
 
     const cartId = `${product.id}-${sizeMode === 'preset' ? (selectedSize || 'nosize') : 'custom'}-${Date.now()}`;
     
+    let finalPrice = Number(product.price);
+    if (sizeMode === 'preset' && selectedSize === '8 month - 1 year') {
+      finalPrice += 100;
+    }
+
     addToCart({
       cartId,
-      product,
+      product: { ...product, price: finalPrice },
       size: sizeMode === 'preset' ? selectedSize : undefined,
       babyWeight: (isBabyProduct && sizeMode === 'preset' && babyWeight.trim()) ? babyWeight.trim() : undefined,
       customMeasurements: measurements,
@@ -115,7 +126,7 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled,
             style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600 }}
             onClick={() => {
               setSizeMode('custom');
-              setSelectedSize(''); // clear selected size
+              handleSizeChange(''); // clear selected size
             }}
           >
             Custom Measurements
@@ -134,10 +145,15 @@ export default function AddToCartForm({ product, presetSizes, customSizeEnabled,
                   name="presetSize" 
                   value={size} 
                   checked={selectedSize === size}
-                  onChange={(e) => setSelectedSize(e.target.value)}
+                  onChange={(e) => handleSizeChange(e.target.value)}
                   required={sizeMode === 'preset'}
                 />
-                <span className="size-label">{size}</span>
+                <span className="size-label">
+                  {size}
+                  {size === '8 month - 1 year' && (
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginLeft: '6px' }}>(+₹100)</span>
+                  )}
+                </span>
               </label>
             ))}
           </div>
