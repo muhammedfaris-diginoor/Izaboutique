@@ -26,21 +26,25 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface Address {
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  district: string;
+  state: string;
+  pincode: string;
+}
+
 export interface CheckoutData {
+  address?: Address;
   deliveryMethodId?: string;
-  deliveryMethod: string;
+  deliveryMethod?: string;
+  deliveryZoneId?: string;
+  deliveryZoneName?: string;
   deliveryCharge: number;
   paymentMethodId?: string;
   paymentMethodName?: string;
-  address?: {
-    name: string;
-    phone: string;
-    address: string;
-    city: string;
-    district: string;
-    state: string;
-    pincode: string;
-  };
 }
 
 interface CartContextType {

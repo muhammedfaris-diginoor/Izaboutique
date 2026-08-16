@@ -86,7 +86,11 @@ export default function PreviewPage() {
 
       <div className="mb-6">
         <h3 className="mb-2 text-accent">Delivery</h3>
-        <p>{checkoutData.deliveryMethod} - ₹{checkoutData.deliveryCharge.toFixed(2)}</p>
+        <p>
+          {checkoutData.deliveryMethod} 
+          {checkoutData.deliveryZoneName && <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginLeft: '0.5rem' }}>({checkoutData.deliveryZoneName})</span>}
+          {' '} - ₹{checkoutData.deliveryCharge.toFixed(2)}
+        </p>
         
         {checkoutData.address && (
           <div className="mt-2 text-secondary text-sm">

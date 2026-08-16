@@ -31,6 +31,9 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     let msg = `*New Order: ${orderNumber}*\n\n`;
     msg += `*Payment Method:* ${checkoutData.paymentMethodName || 'Not recorded'}\n`;
     msg += `*Delivery:* ${checkoutData.deliveryMethod}\n`;
+    if (checkoutData.deliveryZoneName) {
+      msg += `*Delivery Zone:* ${checkoutData.deliveryZoneName}\n`;
+    }
     
     if (checkoutData.address) {
       msg += `*DELIVERY ADDRESS*\n\n`;
@@ -96,6 +99,8 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       subtotal,
       deliveryMethodId: checkoutData.deliveryMethodId || null,
       deliveryMethod: checkoutData.deliveryMethod,
+      deliveryZoneId: checkoutData.deliveryZoneId || null,
+      deliveryZoneName: checkoutData.deliveryZoneName || null,
       deliveryCharge: Number(checkoutData.deliveryCharge),
       paymentMethodId: checkoutData.paymentMethodId || null,
       paymentMethodName: checkoutData.paymentMethodName || 'Payment method not recorded',

@@ -178,7 +178,11 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
         <div className="card" style={{ padding: '2rem' }}>
           <h2 className="mb-4 text-accent">Order Details</h2>
           <p className="mb-2"><span className="text-secondary">Date:</span> {formatDate(order.createdAt)}</p>
-          <p className="mb-2"><span className="text-secondary">Delivery Method:</span> {order.deliveryMethod || 'Delivery method not recorded'}</p>
+          <p className="mb-2">
+            <span className="text-secondary">Delivery Method:</span>{' '}
+            {order.deliveryMethod || 'Delivery method not recorded'}
+            {order.deliveryZoneName && <span style={{ color: '#888', marginLeft: '0.5rem', fontSize: '0.9rem' }}>({order.deliveryZoneName})</span>}
+          </p>
           <p className="mb-2"><span className="text-secondary">Payment Method:</span> {order.paymentMethodName || 'Payment method not recorded'}</p>
           <p className="mb-2"><span className="text-secondary">Order Status:</span> <span style={{textTransform:'capitalize'}}>{orderStatus}</span></p>
           <p className="mb-2"><span className="text-secondary">Payment Status:</span> <span style={{textTransform:'capitalize'}}>{paymentStatus}</span></p>

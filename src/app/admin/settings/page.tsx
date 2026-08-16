@@ -5,13 +5,20 @@ import { db } from '@/firebase/firebase';
 import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { Plus, Edit2, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 
+interface DeliveryZone {
+  id: string;
+  name: string;
+  charge: number;
+  enabled: boolean;
+}
+
 interface DeliveryMethod {
   id: string;
   name: string;
   description: string;
-  charge: number;
   enabled: boolean;
   sortOrder: number;
+  zones?: DeliveryZone[];
 }
 
 interface PaymentMethod {
@@ -30,11 +37,15 @@ export default function SettingsPage() {
   const [formData, setFormData] = useState<Partial<DeliveryMethod>>({
     name: '',
     description: '',
-    charge: 0,
     enabled: true,
   });
   const [editId, setEditId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const [showZoneModal, setShowZoneModal] = useState(false);
+  const [activeMethod, setActiveMethod] = useState<DeliveryMethod | null>(null);
+  const [zoneFormData, setZoneFormData] = useState<Partial<DeliveryZone>>({ name: '', charge: 0, enabled: true });
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMethods();
@@ -48,9 +59,45 @@ export default function SettingsPage() {
       const data = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
-      })) as DeliveryMethod[];
+      }));
       
-      setMethods(data);
+      const migratedData = await Promise.all(data.map(async (m: any) => {
+        if (!m.zones || m.zones.length === 0) {
+          let zones = [];
+          if (m.name.toLowerCase().includes('pickup')) {
+            zones = [
+              { id: crypto.randomUUID(), name: 'Kerala', charge: 0, enabled: true },
+              { id: crypto.randomUUID(), name: 'Out of Kerala', charge: 0, enabled: true }
+            ];
+          } else if (m.name.toLowerCase().includes('dtdc')) {
+            zones = [
+              { id: crypto.randomUUID(), name: 'Kerala', charge: 70, enabled: true },
+              { id: crypto.randomUUID(), name: 'Out of Kerala', charge: 120, enabled: true }
+            ];
+          } else if (m.name.toLowerCase().includes('insta post')) {
+            zones = [
+              { id: crypto.randomUUID(), name: 'Kerala', charge: 60, enabled: true },
+              { id: crypto.randomUUID(), name: 'Out of Kerala', charge: 100, enabled: true }
+            ];
+          } else {
+             zones = [
+               { id: crypto.randomUUID(), name: 'Kerala', charge: typeof m.charge === 'number' ? m.charge : 0, enabled: true },
+               { id: crypto.randomUUID(), name: 'Out of Kerala', charge: typeof m.charge === 'number' ? m.charge : 0, enabled: true }
+             ];
+          }
+
+          try {
+             await updateDoc(doc(db, 'metadata/settings/deliveryMethods', m.id), {
+               zones,
+               updatedAt: serverTimestamp()
+             });
+          } catch(e) {}
+          return { ...m, zones };
+        }
+        return m;
+      }));
+      
+      setMethods(migratedData as DeliveryMethod[]);
     } catch (error) {
       console.error('Error fetching delivery methods:', error);
     } finally {
@@ -67,7 +114,6 @@ export default function SettingsPage() {
       setFormData({
         name: '',
         description: '',
-        charge: 0,
         enabled: true,
       });
     }
@@ -83,10 +129,6 @@ export default function SettingsPage() {
     e.preventDefault();
     if (!formData.name?.trim()) {
       alert('Name is required');
-      return;
-    }
-    if (formData.charge === undefined || formData.charge < 0) {
-      alert('Charge must be a valid non-negative number');
       return;
     }
 
@@ -180,6 +222,105 @@ export default function SettingsPage() {
     } catch (error) {
       console.error('Error updating sort order:', error);
       await fetchMethods(); // Revert on failure
+    }
+  };
+
+  const handleManageZones = (method: DeliveryMethod) => {
+    setActiveMethod(method);
+    setZoneFormData({ name: '', charge: 0, enabled: true });
+    setEditingZoneId(null);
+    setShowZoneModal(true);
+  };
+
+  const handleSaveZone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeMethod) return;
+    if (!zoneFormData.name?.trim()) {
+      alert('Zone name is required');
+      return;
+    }
+    if (zoneFormData.charge === undefined || zoneFormData.charge < 0) {
+      alert('Charge must be a non-negative number');
+      return;
+    }
+
+    const currentZones = activeMethod.zones || [];
+    
+    // Check duplicates
+    const duplicate = currentZones.find(z => z.name.toLowerCase() === zoneFormData.name!.toLowerCase() && z.id !== editingZoneId);
+    if (duplicate) {
+      alert('A zone with this name already exists for this delivery method');
+      return;
+    }
+
+    let updatedZones;
+    if (editingZoneId) {
+      updatedZones = currentZones.map(z => z.id === editingZoneId ? { ...z, ...zoneFormData } as DeliveryZone : z);
+    } else {
+      updatedZones = [...currentZones, { ...zoneFormData, id: crypto.randomUUID() } as DeliveryZone];
+    }
+
+    try {
+      setIsSubmitting(true);
+      await updateDoc(doc(db, 'metadata/settings/deliveryMethods', activeMethod.id), {
+        zones: updatedZones,
+        updatedAt: serverTimestamp()
+      });
+      setActiveMethod({ ...activeMethod, zones: updatedZones });
+      setMethods(methods.map(m => m.id === activeMethod.id ? { ...m, zones: updatedZones } : m));
+      
+      setZoneFormData({ name: '', charge: 0, enabled: true });
+      setEditingZoneId(null);
+    } catch (error) {
+      console.error('Error saving zone:', error);
+      alert('Failed to save zone');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteZone = async (zoneId: string, zoneName: string) => {
+    if (!activeMethod) return;
+    if (!window.confirm(`Delete zone "${zoneName}"?`)) return;
+    
+    const currentZones = activeMethod.zones || [];
+    const updatedZones = currentZones.filter(z => z.id !== zoneId);
+    
+    try {
+      await updateDoc(doc(db, 'metadata/settings/deliveryMethods', activeMethod.id), {
+        zones: updatedZones,
+        updatedAt: serverTimestamp()
+      });
+      setActiveMethod({ ...activeMethod, zones: updatedZones });
+      setMethods(methods.map(m => m.id === activeMethod.id ? { ...m, zones: updatedZones } : m));
+    } catch (error) {
+      console.error('Error deleting zone:', error);
+      alert('Failed to delete zone');
+    }
+  };
+
+  const handleEditZone = (zone: DeliveryZone) => {
+    setEditingZoneId(zone.id);
+    setZoneFormData(zone);
+  };
+  
+  const handleToggleZone = async (zoneId: string, currentStatus: boolean) => {
+    if (!activeMethod) return;
+    const currentZones = activeMethod.zones || [];
+    const updatedZones = currentZones.map(z => z.id === zoneId ? { ...z, enabled: !currentStatus } : z);
+    
+    setActiveMethod({ ...activeMethod, zones: updatedZones });
+    setMethods(methods.map(m => m.id === activeMethod.id ? { ...m, zones: updatedZones } : m));
+
+    try {
+      await updateDoc(doc(db, 'metadata/settings/deliveryMethods', activeMethod.id), {
+        zones: updatedZones,
+        updatedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error('Error toggling zone:', error);
+      setActiveMethod({ ...activeMethod, zones: currentZones });
+      setMethods(methods.map(m => m.id === activeMethod.id ? { ...m, zones: currentZones } : m));
     }
   };
 
@@ -363,7 +504,7 @@ export default function SettingsPage() {
                 <th>Order</th>
                 <th>Name</th>
                 <th>Description</th>
-                <th>Charge</th>
+                <th>Zones</th>
                 <th>Status</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
@@ -393,8 +534,26 @@ export default function SettingsPage() {
                   <td style={{ color: '#aaa', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {method.description || '-'}
                   </td>
-                  <td style={{ fontWeight: 600, color: '#C8A96B' }}>
-                    {method.charge === 0 ? 'Free' : `₹${method.charge}`}
+                  <td style={{ minWidth: '200px' }}>
+                    {method.zones && method.zones.length > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+                        {method.zones.map(z => (
+                          <div key={z.id} style={{ display: 'flex', justifyContent: 'space-between', opacity: z.enabled ? 1 : 0.5, fontSize: '0.9rem' }}>
+                            <span>{z.name}</span>
+                            <span style={{ fontWeight: 600, color: '#C8A96B' }}>{z.charge === 0 ? 'Free' : `₹${z.charge}`}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ color: '#888', fontSize: '0.85rem', marginBottom: '8px' }}>No zones configured</div>
+                    )}
+                    <button 
+                      onClick={() => handleManageZones(method)}
+                      className="btn-outline"
+                      style={{ padding: '4px 8px', fontSize: '0.8rem', borderRadius: '4px', width: '100%' }}
+                    >
+                      Manage Zones
+                    </button>
                   </td>
                   <td>
                     <button 
@@ -623,22 +782,6 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa' }}>Delivery Charge (₹)</label>
-                <input 
-                  type="number" 
-                  value={formData.charge} 
-                  onChange={e => setFormData({...formData, charge: parseFloat(e.target.value) || 0})}
-                  required
-                  min="0"
-                  step="0.01"
-                  style={{
-                    width: '100%', padding: '0.75rem', borderRadius: '8px',
-                    border: '1px solid #333', background: '#1e1e1e', color: '#fff'
-                  }}
-                />
-              </div>
-
               <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <label style={{ color: '#aaa' }}>Enabled</label>
                 <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.5rem' }}>
@@ -678,6 +821,138 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Zone Management Modal */}
+      {showZoneModal && activeMethod && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#121212',
+            padding: '2rem',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: '600px',
+            border: '1px solid #333',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ marginBottom: '1.5rem', color: '#fff', fontSize: '1.4rem' }}>
+              Manage Zones: {activeMethod.name}
+            </h2>
+            
+            <form onSubmit={handleSaveZone} style={{ marginBottom: '2rem', padding: '1rem', background: '#1e1e1e', borderRadius: '8px', border: '1px solid #333' }}>
+              <h3 style={{ marginBottom: '1rem', color: '#ccc', fontSize: '1.1rem' }}>
+                {editingZoneId ? 'Edit Zone' : 'Add New Zone'}
+              </h3>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa', fontSize: '0.9rem' }}>Zone Name</label>
+                  <input 
+                    type="text" 
+                    value={zoneFormData.name} 
+                    onChange={e => setZoneFormData({...zoneFormData, name: e.target.value})}
+                    required
+                    placeholder="e.g. Kerala"
+                    style={{
+                      width: '100%', padding: '0.5rem', borderRadius: '4px',
+                      border: '1px solid #444', background: '#2a2a2a', color: '#fff'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', color: '#aaa', fontSize: '0.9rem' }}>Delivery Charge (₹)</label>
+                  <input 
+                    type="number" 
+                    value={zoneFormData.charge} 
+                    onChange={e => setZoneFormData({...zoneFormData, charge: parseFloat(e.target.value) || 0})}
+                    required
+                    min="0"
+                    step="0.01"
+                    style={{
+                      width: '100%', padding: '0.5rem', borderRadius: '4px',
+                      border: '1px solid #444', background: '#2a2a2a', color: '#fff'
+                    }}
+                  />
+                </div>
+              </div>
+              
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '0.5rem' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={zoneFormData.enabled} 
+                    onChange={e => setZoneFormData({...zoneFormData, enabled: e.target.checked})}
+                  />
+                  <span style={{ color: '#aaa', fontSize: '0.9rem' }}>Enabled</span>
+                </label>
+                
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  {editingZoneId && (
+                    <button 
+                      type="button" 
+                      onClick={() => { setEditingZoneId(null); setZoneFormData({ name: '', charge: 0, enabled: true }); }}
+                      style={{ padding: '0.4rem 0.8rem', borderRadius: '4px', background: 'transparent', border: '1px solid #444', color: '#ccc', cursor: 'pointer' }}
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                  <button 
+                    type="submit" 
+                    disabled={isSubmitting}
+                    style={{ padding: '0.4rem 0.8rem', borderRadius: '4px', background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    {isSubmitting ? 'Saving...' : (editingZoneId ? 'Update Zone' : 'Add Zone')}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div style={{ marginBottom: '2rem' }}>
+              <h3 style={{ marginBottom: '1rem', color: '#ccc', fontSize: '1.1rem' }}>Configured Zones</h3>
+              {(!activeMethod.zones || activeMethod.zones.length === 0) ? (
+                <p style={{ color: '#888', fontSize: '0.9rem' }}>No zones added yet.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {activeMethod.zones.map(zone => (
+                    <div key={zone.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', background: '#1a1a1a', borderRadius: '8px', border: '1px solid #333' }}>
+                      <div style={{ opacity: zone.enabled ? 1 : 0.5 }}>
+                        <span style={{ fontWeight: 600, color: '#fff', display: 'block' }}>{zone.name}</span>
+                        <span style={{ color: '#C8A96B', fontSize: '0.9rem' }}>{zone.charge === 0 ? 'Free' : `₹${zone.charge}`}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <button 
+                          onClick={() => handleToggleZone(zone.id, zone.enabled)}
+                          style={{ background: 'none', border: 'none', color: zone.enabled ? '#2ed573' : '#ff4757', fontSize: '0.8rem', cursor: 'pointer' }}
+                        >
+                          {zone.enabled ? 'ON' : 'OFF'}
+                        </button>
+                        <button onClick={() => handleEditZone(zone)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><Edit2 size={16} /></button>
+                        <button onClick={() => handleDeleteZone(zone.id, zone.name)} style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button 
+                type="button" 
+                onClick={() => setShowZoneModal(false)}
+                className="btn-outline"
+                style={{ padding: '0.75rem 1.5rem', borderRadius: '8px' }}
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -6,11 +6,20 @@ import { useCart } from '@/context/CartContext';
 import { db } from '@/firebase/firebase';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 
+interface DeliveryZone {
+  id: string;
+  name: string;
+  charge: number;
+  enabled: boolean;
+}
+
 interface DeliveryMethod {
   id: string;
   name: string;
   description: string;
   charge: number;
+  zoneId: string;
+  zoneName: string;
   sortOrder: number;
 }
 
@@ -46,13 +55,41 @@ export default function DeliveryPage() {
           })) as DeliveryMethod[];
         
         // Filter enabled methods on the client to avoid Firestore composite index requirement
-        const activeMethods = fetchedMethods.filter(m => m.enabled === true);
+        const activeMethodsRaw = fetchedMethods.filter((m: any) => m.enabled === true);
         
-        setMethods(activeMethods);
+        const userState = checkoutData.address?.state?.trim() || '';
         
-        // Auto-select first option if none is selected
-        if (!selected && activeMethods.length > 0) {
-          setSelected(activeMethods[0].id);
+        const availableMethods = activeMethodsRaw.map((m: any) => {
+          if (!m.zones || m.zones.length === 0) return null;
+          
+          let applicableZone = m.zones.find((z: DeliveryZone) => z.enabled && z.name.toLowerCase() === userState.toLowerCase());
+          
+          if (!applicableZone) {
+            applicableZone = m.zones.find((z: DeliveryZone) => z.enabled && z.name.toLowerCase() === 'out of kerala');
+          }
+          
+          if (!applicableZone) return null;
+          
+          return {
+            id: m.id,
+            name: m.name,
+            description: m.description,
+            charge: applicableZone.charge,
+            zoneId: applicableZone.id,
+            zoneName: applicableZone.name,
+            sortOrder: m.sortOrder
+          } as DeliveryMethod;
+        }).filter(Boolean) as DeliveryMethod[];
+        
+        setMethods(availableMethods);
+        
+        // Auto-select first option if none is selected or if previously selected is no longer available
+        if (availableMethods.length > 0) {
+          if (!selected || !availableMethods.find(m => m.id === selected)) {
+            setSelected(availableMethods[0].id);
+          }
+        } else {
+          setSelected('');
         }
       } catch (error) {
         console.error('Error fetching delivery methods:', error);
@@ -72,6 +109,8 @@ export default function DeliveryPage() {
       updateCheckoutData({
         deliveryMethodId: option.id,
         deliveryMethod: option.name,
+        deliveryZoneId: option.zoneId,
+        deliveryZoneName: option.zoneName,
         deliveryCharge: option.charge
       });
       router.push('/checkout/payment');
