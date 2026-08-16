@@ -114,7 +114,7 @@ export default function PreviewPage() {
       <div className="form-actions">
         <button onClick={() => router.push('/checkout/payment')} className="btn-outline">Back</button>
         <button onClick={handleConfirm} disabled={isSubmitting} className="btn-primary">
-          {isSubmitting ? 'Processing...' : 'Confirm Order & WhatsApp'}
+          {isSubmitting ? 'Processing...' : 'PLACE ORDER'}
         </button>
       </div>
     </div>

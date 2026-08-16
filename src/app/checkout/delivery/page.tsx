@@ -69,16 +69,7 @@ export default function DeliveryPage() {
         deliveryMethod: option.name,
         deliveryCharge: option.charge
       });
-      
-      // If store pickup, price might be 0, we still might need address if they want to bill, but for now logic is same as before.
-      // Wait, original logic pushed to preview if option.id === 'store_pickup'.
-      // Since it's dynamic now, maybe we route to preview if the delivery charge is 0 or name contains "Pickup".
-      // Let's use name inclusion for "Pickup" to skip address if they want, or just always ask for address unless it says Pickup.
-      if (option.name.toLowerCase().includes('pickup')) {
-        router.push('/checkout/payment');
-      } else {
-        router.push('/checkout/address');
-      }
+      router.push('/checkout/payment');
     }
   };
 
@@ -114,8 +105,8 @@ export default function DeliveryPage() {
       )}
 
       <div className="mt-8 flex justify-between">
-        <button type="button" onClick={() => router.push('/cart')} className="btn-outline">Back to Cart</button>
-        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">Continue</button>
+        <button type="button" onClick={() => router.push('/checkout/address')} className="btn-outline">Back</button>
+        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: PAYMENT</button>
       </div>
     </div>
   );

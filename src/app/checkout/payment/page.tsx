@@ -152,18 +152,12 @@ export default function PaymentPage() {
       <div className="mt-8 flex justify-between">
         <button 
           type="button" 
-          onClick={() => {
-            if (checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
-              router.push('/checkout/delivery');
-            } else {
-              router.push('/checkout/address');
-            }
-          }} 
+          onClick={() => router.push('/checkout/delivery')} 
           className="btn-outline"
         >
           Back
         </button>
-        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">Continue</button>
+        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: PREVIEW</button>
       </div>
     </div>
   );

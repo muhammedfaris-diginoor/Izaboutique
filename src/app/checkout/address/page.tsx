@@ -14,12 +14,10 @@ export default function AddressPage() {
   useEffect(() => {
     if (cart.length === 0) {
       router.push('/cart');
-    } else if (checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
-      router.push('/checkout/payment');
     }
-  }, [cart, checkoutData.deliveryMethod, router]);
+  }, [cart, router]);
 
-  if (cart.length === 0 || checkoutData.deliveryMethod?.toLowerCase().includes('pickup')) {
+  if (cart.length === 0) {
     return null;
   }
 
@@ -69,7 +67,7 @@ export default function AddressPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateCheckoutData({ address: formData });
-    router.push('/checkout/payment');
+    router.push('/checkout/delivery');
   };
 
   return (
@@ -115,8 +113,8 @@ export default function AddressPage() {
         </div>
         
         <div className="form-actions">
-          <button type="button" onClick={() => router.push('/checkout/delivery')} className="btn-outline">Back</button>
-          <button type="submit" className="btn-primary">Next Step</button>
+          <button type="button" onClick={() => router.push('/cart')} className="btn-outline">Back to Cart</button>
+          <button type="submit" className="btn-primary">NEXT: DELIVERY METHOD</button>
         </div>
       </form>
     </div>
