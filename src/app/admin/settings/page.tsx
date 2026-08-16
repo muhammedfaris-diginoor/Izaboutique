@@ -440,14 +440,52 @@ export default function SettingsPage() {
 
       <div style={{ marginTop: '4rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5' }}>Payment Methods</h1>
-        <button 
-          onClick={() => handleOpenPaymentModal()} 
-          className="admin-btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', borderRadius: '8px', background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer' }}
-        >
-          <Plus size={20} />
-          Add Payment Method
-        </button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button 
+            onClick={async () => {
+              try {
+                setPaymentIsSubmitting(true);
+                const defaults = [
+                  { name: 'UPI Payment', description: '', enabled: true },
+                  { name: 'Bank Transfer', description: '', enabled: true },
+                  { name: 'Cash on Delivery', description: '', enabled: true }
+                ];
+                let currentOrder = paymentMethods.length > 0 ? Math.max(...paymentMethods.map(m => m.sortOrder)) + 1 : 1;
+                for (const d of defaults) {
+                  const duplicate = paymentMethods.find(m => m.name.toLowerCase() === d.name.toLowerCase());
+                  if (!duplicate) {
+                    await addDoc(collection(db, 'metadata/settings/paymentMethods'), {
+                      ...d,
+                      sortOrder: currentOrder++,
+                      createdAt: serverTimestamp(),
+                      updatedAt: serverTimestamp()
+                    });
+                  }
+                }
+                await fetchPaymentMethods();
+                alert('Default payment methods seeded successfully!');
+              } catch (error) {
+                console.error('Error seeding:', error);
+                alert('Failed to seed methods');
+              } finally {
+                setPaymentIsSubmitting(false);
+              }
+            }}
+            disabled={paymentIsSubmitting}
+            className="btn-outline"
+            style={{ padding: '0.75rem 1.5rem', borderRadius: '8px' }}
+          >
+            Seed Defaults
+          </button>
+          <button 
+            onClick={() => handleOpenPaymentModal()} 
+            className="admin-btn-primary"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', borderRadius: '8px', background: '#C8A96B', color: '#000', border: 'none', fontWeight: 600, cursor: 'pointer' }}
+          >
+            <Plus size={20} />
+            Add Payment Method
+          </button>
+        </div>
       </div>
 
       <div className="admin-table-container">
