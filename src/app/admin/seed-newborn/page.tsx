@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { db } from '@/firebase/firebase';
-import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp, doc, updateDoc } from '@firebase/firestore';
+import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { scanNewbornProducts } from '@/actions/scan-products';
 
 export default function SeedNewbornPage() {

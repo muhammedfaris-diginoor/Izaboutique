@@ -34,8 +34,8 @@ export default function CategoryPage({ params }: { params: Promise<{ id: string 
         
         // Sorting manually since we can't easily compound index equality + orderBy desc without deploying indexes
         fetchedProducts.sort((a: any, b: any) => {
-          const tA = a.createdAt?.toMillis() || 0;
-          const tB = b.createdAt?.toMillis() || 0;
+          const tA = typeof a.createdAt?.toMillis === 'function' ? a.createdAt.toMillis() : 0;
+          const tB = typeof b.createdAt?.toMillis === 'function' ? b.createdAt.toMillis() : 0;
           return tB - tA;
         });
 

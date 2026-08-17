@@ -2,7 +2,7 @@
 
 import ProductCard from '@/components/ProductCard';
 import { db } from '@/firebase/firebase';
-import { collection, getDocs, orderBy, query, where } from '@firebase/firestore';
+import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { useSearch } from '@/context/SearchContext';
 import { X } from 'lucide-react';
@@ -24,8 +24,8 @@ export default function ShopPage() {
 
         // Sort manually by newest
         fetchedProducts.sort((a: any, b: any) => {
-          const tA = a.createdAt?.toMillis() || 0;
-          const tB = b.createdAt?.toMillis() || 0;
+          const tA = typeof a.createdAt?.toMillis === 'function' ? a.createdAt.toMillis() : 0;
+          const tB = typeof b.createdAt?.toMillis === 'function' ? b.createdAt.toMillis() : 0;
           return tB - tA;
         });
 
