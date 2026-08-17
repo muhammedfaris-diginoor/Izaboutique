@@ -4,61 +4,38 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { createOrder } from '@/actions/order';
-import { CheckCircle } from 'lucide-react';
 
 export default function PreviewPage() {
   const router = useRouter();
   const { cart, cartTotal, checkoutData, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successData, setSuccessData] = useState<{whatsappLink: string} | null>(null);
 
   useEffect(() => {
-    if (cart.length === 0 && !successData) {
+    if (cart.length === 0) {
       router.replace('/cart');
     } else if (!checkoutData.address || !checkoutData.address.name) {
       router.replace('/checkout/address');
     } else if (!checkoutData.deliveryMethodId) {
       router.replace('/checkout/delivery');
-    } else if (!checkoutData.paymentMethodId && !successData) {
+    } else if (!checkoutData.paymentMethodId) {
       router.replace('/checkout/payment');
     }
-  }, [cart, checkoutData.address, checkoutData.deliveryMethodId, checkoutData.paymentMethodId, successData, router]);
+  }, [cart, checkoutData.address, checkoutData.deliveryMethodId, checkoutData.paymentMethodId, router]);
 
-  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) && !successData) return null;
+  if (cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
     const res = await createOrder(cart, checkoutData);
     
-    if (res.success && res.whatsappLink) {
-      setSuccessData({ whatsappLink: res.whatsappLink });
+    if (res.success && res.orderId) {
       clearCart();
+      router.push(`/checkout/success/${res.orderId}`);
     } else {
       alert('Something went wrong. Please try again.');
       setIsSubmitting(false);
     }
   };
-
-  if (successData) {
-    return (
-      <div className="text-center py-8">
-        <CheckCircle size={64} className="text-accent mx-auto mb-4" />
-        <h2 className="mb-4 text-3xl">Order Generated!</h2>
-        <p className="text-secondary mb-8 max-w-md mx-auto">
-          Your order has been recorded. To complete the purchase, please confirm it via WhatsApp. We will provide payment details there.
-        </p>
-        <a 
-          href={successData.whatsappLink} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="btn-primary"
-          style={{ backgroundColor: '#25D366', color: '#fff' }}
-        >
-          Confirm on WhatsApp
-        </a>
-      </div>
-    );
-  }
 
   const total = cartTotal + (checkoutData.deliveryCharge || 0);
 
