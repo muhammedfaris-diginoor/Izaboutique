@@ -82,7 +82,19 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
         }
         
         msg += `*Quantity:* ${item.quantity}\n`;
-        msg += `*Unit Price:* ₹${Number(item.price).toFixed(2)}\n\n`;
+        
+        let unitPrice = Number(item.price);
+        let extraCharge = 0;
+        if (item.size === '8 month - 1 year') {
+          extraCharge = 100;
+          unitPrice = unitPrice - 100;
+        }
+        
+        msg += `*Unit Price:* ₹${unitPrice.toFixed(2)}\n`;
+        if (extraCharge > 0) {
+          msg += `*Size Extra Charge:* ₹${extraCharge.toFixed(2)}\n`;
+        }
+        msg += `\n`;
       });
     }
 
@@ -102,27 +114,19 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
     <div className="card" style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
       <div className="text-center mb-8">
         <CheckCircle size={64} className="text-accent mx-auto mb-4" />
-        <h2 className="mb-2 text-3xl">Order Confirmed</h2>
+        <h2 className="mb-2 text-3xl">Order Received</h2>
         <p className="text-secondary text-xl mb-2">Order ID: {order.orderNumber}</p>
-        <p className="text-secondary">Thank you for your order.</p>
+        <p className="text-secondary mb-2">Status: Pending Confirmation</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-        <div>
-          <h3 className="text-accent mb-4">Summary</h3>
-          <p className="mb-2"><span className="text-secondary">Subtotal:</span> ₹{Number(order.subtotal).toFixed(2)}</p>
-          <p className="mb-2"><span className="text-secondary">Delivery Method:</span> {order.deliveryMethod}</p>
-          <p className="mb-2"><span className="text-secondary">Delivery Zone:</span> {order.deliveryZoneName || 'N/A'}</p>
-          <p className="mb-2"><span className="text-secondary">Delivery Charge:</span> ₹{Number(order.deliveryCharge || 0).toFixed(2)}</p>
-          <p className="mb-2"><span className="text-secondary">Payment Method:</span> {order.paymentMethodName}</p>
-          <p className="mb-2 font-bold text-lg"><span className="text-secondary">Total:</span> ₹{Number(order.total).toFixed(2)}</p>
-        </div>
-        
         {order.address && (
           <div>
-            <h3 className="text-accent mb-4">Shipping Address</h3>
+            <h3 className="text-accent mb-4">Customer Details</h3>
             <p className="mb-1 font-bold">{order.address.name}</p>
             <p className="mb-1">{order.address.phone}</p>
+            
+            <h3 className="text-accent mb-2 mt-4">Delivery Address</h3>
             <p className="mb-1">{order.address.address}</p>
             <p className="mb-1">{order.address.city}</p>
             <p className="mb-1">{order.address.district}</p>
@@ -130,39 +134,70 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
             <p className="mb-1">{order.address.pincode}</p>
           </div>
         )}
+
+        <div>
+          <h3 className="text-accent mb-4">Delivery</h3>
+          <p className="mb-2"><span className="text-secondary">Method:</span> {order.deliveryMethod}</p>
+          <p className="mb-2"><span className="text-secondary">Zone:</span> {order.deliveryZoneName || 'N/A'}</p>
+          <p className="mb-2"><span className="text-secondary">Charge:</span> ₹{Number(order.deliveryCharge || 0).toFixed(2)}</p>
+          
+          <h3 className="text-accent mb-2 mt-4">Payment</h3>
+          <p className="mb-2"><span className="text-secondary">Method:</span> {order.paymentMethodName}</p>
+
+          <h3 className="text-accent mb-2 mt-4">Price Summary</h3>
+          <p className="mb-2"><span className="text-secondary">Subtotal:</span> ₹{Number(order.subtotal).toFixed(2)}</p>
+          <p className="mb-2"><span className="text-secondary">Delivery Charge:</span> ₹{Number(order.deliveryCharge || 0).toFixed(2)}</p>
+          <p className="mb-2 font-bold text-lg"><span className="text-secondary">Total:</span> ₹{Number(order.total).toFixed(2)}</p>
+        </div>
       </div>
 
       <div className="mb-8">
         <h3 className="text-accent mb-4">Products</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {order.items && order.items.map((item: any, i: number) => (
-            <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1rem' }}>
-              <OrderItemImage item={item} size="large" />
-              <div>
-                <p style={{ fontWeight: 'bold' }}>{item.productName}</p>
-                <p className="text-secondary text-sm">
-                  {item.size ? `Size: ${item.size} ` : ''}
-                  {item.babyWeight ? `Weight: ${item.babyWeight}kg` : ''}
-                </p>
-                <p className="text-sm">Qty: {item.quantity} × ₹{Number(item.price).toFixed(2)}</p>
+          {order.items && order.items.map((item: any, i: number) => {
+            let unitPrice = Number(item.price);
+            let extraCharge = 0;
+            if (item.size === '8 month - 1 year') {
+              extraCharge = 100;
+              unitPrice = unitPrice - 100;
+            }
+            return (
+              <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1rem' }}>
+                <OrderItemImage item={item} size="large" />
+                <div>
+                  <p style={{ fontWeight: 'bold' }}>{item.productName}</p>
+                  <p className="text-secondary text-sm">
+                    {item.size ? `Size: ${item.size} ` : ''}
+                    {item.babyWeight ? `| Weight: ${item.babyWeight}kg` : ''}
+                  </p>
+                  <p className="text-sm">Qty: {item.quantity} × ₹{unitPrice.toFixed(2)}</p>
+                  {extraCharge > 0 && (
+                    <p className="text-sm" style={{ color: 'var(--accent)' }}>Size Extra Charge: ₹{extraCharge.toFixed(2)}</p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      <div className="text-center">
+      <div className="text-center" style={{ background: '#1a1a1a', padding: '2rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
+        <p className="mb-6 font-bold" style={{ color: '#fbbf24', fontSize: '1.1rem', lineHeight: 1.5 }}>
+          Important: Please send your order details to us on WhatsApp. Your order will be confirmed only after we reply to you on WhatsApp and provide/confirm the payment details. Please wait for our WhatsApp confirmation before making any payment.
+        </p>
+        
         <a 
           href={generateWhatsAppLink()} 
           target="_blank" 
           rel="noopener noreferrer"
           className="btn-primary"
-          style={{ backgroundColor: '#25D366', color: '#fff', display: 'inline-block', padding: '1rem 2rem', fontSize: '1.1rem' }}
+          style={{ backgroundColor: '#25D366', color: '#fff', display: 'inline-block', padding: '1rem 2rem', fontSize: '1.1rem', width: '100%', maxWidth: '400px' }}
         >
           Send Order Details to WhatsApp
         </a>
-        <p className="text-secondary text-sm mt-4">
-          Please share your order details on WhatsApp to coordinate payment and dispatch.
+        
+        <p className="text-secondary text-sm mt-6 max-w-md mx-auto leading-relaxed">
+          After sending the order details, please wait for our reply. We will confirm your order and share the required payment details through WhatsApp.
         </p>
       </div>
     </div>
