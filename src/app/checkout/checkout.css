@@ -23,49 +23,60 @@
   }
 }
 
-.checkout-stepper {
-  display: flex;
-  justify-content: space-between;
+.stepper-wrapper {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
   margin-bottom: 3rem;
-  position: relative;
 }
 
-.checkout-stepper::before {
-  content: '';
-  position: absolute;
-  top: 15px;
-  left: 30px;
-  right: 30px;
-  height: 2px;
-  background-color: var(--border);
-  z-index: 0;
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
 }
 
 .step {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
+}
+
+.step-connector {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background-color: var(--border);
   z-index: 1;
-  background-color: var(--background);
-  padding: 0 10px;
+}
+
+.step-connector.completed-line {
+  background-color: var(--accent);
 }
 
 .step-circle {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background-color: var(--background-secondary);
+  background-color: #1f1f1f;
   border: 2px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 2;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-.step-name {
+.step-label {
+  margin-top: 10px;
+  text-align: center;
+  white-space: nowrap;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -74,17 +85,37 @@
 
 .step.active .step-circle {
   border-color: var(--accent);
+  color: #0b0b0b;
+  background-color: var(--accent);
+}
+
+.step.active .step-label {
   color: var(--accent);
 }
 
-.step.active .step-name {
-  color: var(--accent);
-}
-
-.step.past .step-circle {
+.step.completed .step-circle {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: var(--background);
+  color: #0b0b0b;
+}
+
+.step.completed .step-label {
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .step-connector {
+    top: 14px;
+  }
+  .step-label {
+    font-size: 10px;
+    margin-top: 6px;
+  }
 }
 
 .checkout-content {
