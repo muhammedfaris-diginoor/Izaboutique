@@ -39,20 +39,24 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
   const whatsappLink = order.whatsappLink || `https://wa.me/919605737160?text=${encodeURIComponent(`*IZA BOUTIQUE ORDER*\n\n*Order ID:* ${order.orderNumber}\n\nPlease confirm my order.`)}`;
 
   return (
-    <div className="w-full flex items-center justify-center pt-2 md:pt-6 pb-16">
+    <div className="w-full min-h-[70vh] flex items-center justify-center p-4">
       <div 
-        className="border border-[#333333] rounded-[6px] md:rounded-[10px] bg-[#1f1f1f] p-[24px] md:p-[32px] w-[calc(100%-32px)] md:w-full mx-auto shadow-xl box-border flex flex-col items-start" 
-        style={{ maxWidth: '1100px', margin: '16px auto' }}
+        className="border border-[#333333] rounded-[20px] bg-[#1a1a1a] p-8 md:p-10 w-full max-w-[450px] shadow-2xl flex flex-col items-center text-center relative overflow-hidden" 
       >
-        <div className="mb-5 md:mb-6">
-          <CheckCircle size={60} className="text-[#d4af5a]" strokeWidth={1.5} />
+        {/* Subtle background glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[250px] h-[150px] bg-[#d4af5a]/10 blur-[60px] rounded-full pointer-events-none"></div>
+
+        <div className="mb-6 relative z-10">
+          <div className="w-[80px] h-[80px] rounded-full bg-[#d4af5a]/10 flex items-center justify-center border border-[#d4af5a]/20">
+            <CheckCircle size={40} className="text-[#d4af5a]" strokeWidth={2} />
+          </div>
         </div>
         
-        <h2 className="text-[#f5f5f5] text-[26px] md:text-[32px] mb-4 md:mb-5" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
+        <h2 className="text-[#f5f5f5] text-[28px] md:text-[32px] mb-4 font-semibold relative z-10" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
           Order Generated!
         </h2>
         
-        <p className="text-[#b8b8b8] text-[15px] md:text-[16px] leading-[1.6] mb-8 md:mb-10 max-w-[800px]">
+        <p className="text-[#b8b8b8] text-[15px] md:text-[16px] leading-[1.6] mb-10 relative z-10">
           Your order has been recorded. To complete the purchase, please confirm it via WhatsApp. We will provide payment details there.
         </p>
         
@@ -60,16 +64,15 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
           href={whatsappLink} 
           target="_blank" 
           rel="noopener noreferrer"
-          className="flex items-center justify-center w-full md:w-auto transition-transform active:scale-95 box-border"
+          className="flex items-center justify-center w-full transition-all active:scale-95 shadow-[0_10px_25px_rgba(34,197,94,0.3)] hover:shadow-[0_12px_30px_rgba(34,197,94,0.4)] hover:-translate-y-1 relative z-10"
           style={{ 
             backgroundColor: '#22c55e', 
             color: '#fff', 
-            padding: '0 32px', 
             fontWeight: '600', 
-            borderRadius: '6px',
+            borderRadius: '50px',
             textDecoration: 'none',
-            minHeight: '50px',
-            fontSize: '15px',
+            minHeight: '56px',
+            fontSize: '16px',
             letterSpacing: '0.02em'
           }}
         >
