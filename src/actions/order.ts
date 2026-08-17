@@ -28,34 +28,32 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     const orderNumber = `IZA-${dateStr}-${orderSequence}`;
 
     // Calculate WhatsApp Message
-    let msg = `*New Order: ${orderNumber}*\n\n`;
-    msg += `*Payment Method:* ${checkoutData.paymentMethodName || 'Not recorded'}\n`;
-    msg += `*Delivery:* ${checkoutData.deliveryMethod}\n`;
-    if (checkoutData.deliveryZoneName) {
-      msg += `*Delivery Zone:* ${checkoutData.deliveryZoneName}\n`;
-    }
+    let msg = `*IZA BOUTIQUE ORDER*\n\n`;
+    msg += `*Order ID:* ${orderNumber}\n\n`;
     
     if (checkoutData.address) {
-      msg += `*DELIVERY ADDRESS*\n\n`;
-      msg += `*Name:* ${checkoutData.address.name}\n`;
-      msg += `*Phone:* ${checkoutData.address.phone}\n`;
-      msg += `*Address:* ${checkoutData.address.address}\n`;
-      msg += `*City / Town:* ${checkoutData.address.city}\n`;
-      msg += `*District:* ${checkoutData.address.district}\n`;
-      msg += `*State:* ${checkoutData.address.state}\n`;
-      msg += `*Pincode:* ${checkoutData.address.pincode}\n\n`;
+      msg += `*CUSTOMER DETAILS*\n`;
+      msg += `Name: ${checkoutData.address.name}\n`;
+      msg += `Phone: ${checkoutData.address.phone}\n\n`;
+      
+      msg += `*DELIVERY ADDRESS*\n`;
+      msg += `Address: ${checkoutData.address.address}\n`;
+      msg += `City / Town: ${checkoutData.address.city}\n`;
+      msg += `District: ${checkoutData.address.district}\n`;
+      msg += `State: ${checkoutData.address.state}\n`;
+      msg += `Pincode: ${checkoutData.address.pincode}\n\n`;
     }
 
-    msg += `*Items:*\n`;
+    msg += `*ORDER DETAILS*\n\n`;
     
     const orderItemsData = cart.map(item => {
       const customMeasurementsStr = item.customMeasurements ? JSON.stringify(item.customMeasurements) : null;
       
-      msg += `- ${item.product.name} (Qty: ${item.quantity})\n`;
-      if (item.size) msg += `  Size: ${item.size}\n`;
-      if (item.babyWeight) msg += `  Baby Weight: ${item.babyWeight}kg\n`;
+      msg += `*${item.product.name}*\n`;
+      if (item.size) msg += `Size: ${item.size}\n`;
+      if (item.babyWeight) msg += `Baby Weight: ${item.babyWeight}kg\n`;
       if (item.customMeasurements) {
-        msg += `  Custom: `;
+        msg += `Custom: `;
         const { chest, waist, length, shoulder, topLength, dhotiLength, weight, notes } = item.customMeasurements as any;
         if(chest) msg += `C:${chest} `;
         if(waist) msg += `W:${waist} `;
@@ -67,6 +65,21 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
         if(notes) msg += `Notes: ${notes}`;
         msg += `\n`;
       }
+      
+      msg += `Quantity: ${item.quantity}\n`;
+      
+      let unitPrice = Number(item.product.price);
+      let extraCharge = 0;
+      if (item.size === '8 month - 1 year') {
+        extraCharge = 100;
+        unitPrice = unitPrice - 100;
+      }
+      
+      msg += `Unit Price: ₹${unitPrice.toFixed(2)}\n`;
+      if (extraCharge > 0) {
+        msg += `Size Extra Charge: ₹${extraCharge.toFixed(2)}\n`;
+      }
+      msg += `\n`;
       
       return {
         productId: item.product.id,
@@ -81,10 +94,18 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       };
     });
 
-    msg += `\n*Subtotal:* ₹${subtotal.toFixed(2)}\n`;
-    msg += `*Delivery:* ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n`;
-    msg += `*Total:* ₹${total.toFixed(2)}\n\n`;
-    msg += `Please confirm my order and share payment details.`;
+    msg += `*DELIVERY*\n`;
+    msg += `Method: ${checkoutData.deliveryMethod}\n`;
+    msg += `Zone: ${checkoutData.deliveryZoneName || 'N/A'}\n`;
+    msg += `Charge: ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n\n`;
+    
+    msg += `*PAYMENT*\n`;
+    msg += `Method: ${checkoutData.paymentMethodName || 'Not recorded'}\n\n`;
+
+    msg += `*PRICE SUMMARY*\n`;
+    msg += `Subtotal: ₹${subtotal.toFixed(2)}\n`;
+    msg += `Delivery Charge: ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n`;
+    msg += `Total: ₹${total.toFixed(2)}\n`;
 
     const encodedMessage = encodeURIComponent(msg);
     const whatsappLink = `https://wa.me/919605737160?text=${encodedMessage}`;
@@ -108,6 +129,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       orderStatus: 'Confirmation Pending',
       paymentStatus: 'pending',
       whatsappStatus: 'WhatsApp Sent',
+      whatsappLink,
       items: orderItemsData,
       address: checkoutData.address || null,
       userId,

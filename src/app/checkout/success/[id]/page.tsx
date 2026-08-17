@@ -37,78 +37,7 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
     return <div style={{ padding: '4rem', textAlign: 'center' }}>Order not found.</div>;
   }
 
-  const generateWhatsAppLink = () => {
-    let msg = `*IZA BOUTIQUE ORDER*\n\n`;
-    msg += `*Order ID:* ${order.orderNumber}\n\n`;
-    
-    if (order.address) {
-      msg += `*CUSTOMER DETAILS*\n\n`;
-      msg += `*Name:* ${order.address.name}\n`;
-      msg += `*Phone:* ${order.address.phone}\n\n`;
-      
-      msg += `*DELIVERY ADDRESS*\n\n`;
-      msg += `*Address:* ${order.address.address}\n`;
-      msg += `*City / Town:* ${order.address.city}\n`;
-      msg += `*District:* ${order.address.district}\n`;
-      msg += `*State:* ${order.address.state}\n`;
-      msg += `*Pincode:* ${order.address.pincode}\n\n`;
-    }
-
-    msg += `*ORDER DETAILS*\n\n`;
-    
-    if (order.items) {
-      order.items.forEach((item: any) => {
-        msg += `*Product:* ${item.productName}\n`;
-        if (item.size) msg += `*Size:* ${item.size}\n`;
-        if (item.babyWeight) msg += `*Baby Weight:* ${item.babyWeight}kg\n`;
-        
-        // Custom measurements parsing if they exist
-        if (item.customMeasurements) {
-          try {
-            const custom = typeof item.customMeasurements === 'string' 
-              ? JSON.parse(item.customMeasurements) 
-              : item.customMeasurements;
-            let customStr = '';
-            if(custom.chest) customStr += `C:${custom.chest} `;
-            if(custom.waist) customStr += `W:${custom.waist} `;
-            if(custom.length) customStr += `L:${custom.length} `;
-            if(custom.shoulder) customStr += `S:${custom.shoulder} `;
-            if(custom.topLength) customStr += `Top:${custom.topLength} `;
-            if(custom.dhotiLength) customStr += `Dhoti:${custom.dhotiLength} `;
-            if(custom.weight) customStr += `Wt:${custom.weight}kg `;
-            if(custom.notes) customStr += `Notes:${custom.notes}`;
-            if (customStr) msg += `*Custom:* ${customStr}\n`;
-          } catch(e) {}
-        }
-        
-        msg += `*Quantity:* ${item.quantity}\n`;
-        
-        let unitPrice = Number(item.price);
-        let extraCharge = 0;
-        if (item.size === '8 month - 1 year') {
-          extraCharge = 100;
-          unitPrice = unitPrice - 100;
-        }
-        
-        msg += `*Unit Price:* ₹${unitPrice.toFixed(2)}\n`;
-        if (extraCharge > 0) {
-          msg += `*Size Extra Charge:* ₹${extraCharge.toFixed(2)}\n`;
-        }
-        msg += `\n`;
-      });
-    }
-
-    msg += `*Delivery Method:* ${order.deliveryMethod || 'N/A'}\n`;
-    msg += `*Delivery Zone:* ${order.deliveryZoneName || 'N/A'}\n`;
-    msg += `*Delivery Charge:* ₹${Number(order.deliveryCharge || 0).toFixed(2)}\n\n`;
-    
-    msg += `*Payment Method:* ${order.paymentMethodName || 'N/A'}\n\n`;
-    
-    msg += `*Subtotal:* ₹${Number(order.subtotal).toFixed(2)}\n`;
-    msg += `*Total:* ₹${Number(order.total).toFixed(2)}\n`;
-
-    return `https://wa.me/919605737160?text=${encodeURIComponent(msg)}`;
-  };
+  const whatsappLink = order.whatsappLink || `https://wa.me/919605737160?text=${encodeURIComponent(`*IZA BOUTIQUE ORDER*\n\n*Order ID:* ${order.orderNumber}\n\nPlease confirm my order.`)}`;
 
   return (
     <div className="card" style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
@@ -187,7 +116,7 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
         </p>
         
         <a 
-          href={generateWhatsAppLink()} 
+          href={whatsappLink} 
           target="_blank" 
           rel="noopener noreferrer"
           className="btn-primary"
