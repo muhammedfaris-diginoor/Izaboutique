@@ -47,83 +47,104 @@ export default function PreviewPage() {
     <div className="w-full box-border">
       
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 md:mb-10 gap-6">
-        <div className="flex items-center gap-4">
-          <div className="text-[#fbbf24] flex-shrink-0">
-             <Eye size={52} strokeWidth={1.5} />
-          </div>
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-1">Review Your Order</h2>
-            <p className="text-secondary text-sm md:text-base">Please verify your details before placing the order.</p>
-          </div>
-        </div>
+      <div className="mb-8 md:mb-10 text-center md:text-left">
+        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-2">Review Your Order</h2>
+        <p className="text-secondary text-sm md:text-base">Please verify your details before placing the order.</p>
       </div>
 
-      {/* INFORMATION GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 w-full box-border">
+      {/* INFORMATION CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 w-full box-border">
         
         {/* Customer Details */}
-        <div className="card lg:row-span-2 p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
-          <h3 className="text-[#fbbf24] text-sm md:text-base mb-5 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
-            <User size={16} />
+        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
+          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
             Customer Details
           </h3>
-          <div className="grid grid-cols-[80px_1fr] md:grid-cols-[100px_1fr] gap-x-4 gap-y-4 text-sm">
-            <div className="text-secondary">Name</div>
-            <div className="text-white font-medium">{checkoutData.address?.name}</div>
-            
-            <div className="text-secondary">Phone</div>
-            <div className="text-white font-medium">{checkoutData.address?.phone}</div>
+          <div className="flex flex-col gap-4">
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Name</div>
+              <div className="text-white font-medium">{checkoutData.address?.name}</div>
+            </div>
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Phone</div>
+              <div className="text-white font-medium">{checkoutData.address?.phone}</div>
+            </div>
           </div>
         </div>
 
         {/* Delivery Address */}
-        <div className="card lg:row-span-2 p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
-          <h3 className="text-[#fbbf24] text-sm md:text-base mb-5 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
-            <MapPin size={16} />
+        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
+          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
             Delivery Address
           </h3>
-          <div className="text-white text-sm leading-relaxed" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
-             {checkoutData.address?.address}<br/>
-             {checkoutData.address?.city}<br/>
-             <span className="uppercase">{checkoutData.address?.district}</span><br/>
-             {checkoutData.address?.state}<br/>
-             {checkoutData.address?.pincode}
+          <div className="flex flex-col gap-3 text-white text-sm leading-relaxed" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Address</div>
+              <div>{checkoutData.address?.address}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <div className="text-secondary text-xs uppercase tracking-wider mb-1">City / Town</div>
+                <div>{checkoutData.address?.city}</div>
+              </div>
+              <div>
+                <div className="text-secondary text-xs uppercase tracking-wider mb-1">District</div>
+                <div className="uppercase">{checkoutData.address?.district}</div>
+              </div>
+              <div>
+                <div className="text-secondary text-xs uppercase tracking-wider mb-1">State</div>
+                <div>{checkoutData.address?.state}</div>
+              </div>
+              <div>
+                <div className="text-secondary text-xs uppercase tracking-wider mb-1">Pincode</div>
+                <div>{checkoutData.address?.pincode}</div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Delivery Details */}
-        <div className="card p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] w-full box-border">
-          <h3 className="text-[#fbbf24] text-sm md:text-base mb-4 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
-            <Truck size={16} />
+        {/* Delivery & Payment Details */}
+        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
+          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
             Delivery Details
           </h3>
-          <div className="grid grid-cols-[70px_1fr] gap-x-4 gap-y-3 text-sm">
-            <div className="text-secondary">Method</div>
-            <div className="text-white font-medium">{checkoutData.deliveryMethod}</div>
-            
-            <div className="text-secondary">Zone</div>
-            <div className="text-white font-medium">{checkoutData.deliveryZoneName || 'N/A'}</div>
-            
-            <div className="text-secondary">Charge</div>
-            <div className="text-white font-medium">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
+          <div className="flex flex-col gap-4 mb-6">
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Method</div>
+              <div className="text-white font-medium">{checkoutData.deliveryMethod}</div>
+            </div>
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Zone</div>
+              <div className="text-white font-medium">{checkoutData.deliveryZoneName || 'N/A'}</div>
+            </div>
+            <div>
+              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Charge</div>
+              <div className="text-white font-medium">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
+            </div>
+          </div>
+          
+          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
+            Payment Details
+          </h3>
+          <div>
+            <div className="text-secondary text-xs uppercase tracking-wider mb-1">Method</div>
+            <div className="text-white font-medium">{checkoutData.paymentMethodName || 'Not Selected'}</div>
           </div>
         </div>
       </div>
 
       {/* ORDER SUMMARY */}
       <div className="card border border-border/50 rounded-xl bg-[#141414] overflow-hidden mb-8 w-full box-border">
-        <div className="p-5 md:p-6 border-b border-border/30">
-          <h3 className="text-[#fbbf24] text-sm md:text-base flex items-center gap-2 font-medium tracking-wide">
-            <ShoppingBag size={18} />
+        <div className="p-6 border-b border-border/30">
+          <h3 className="text-[#fbbf24] text-lg font-medium tracking-wide">
             Order Summary
           </h3>
         </div>
         
-        <div className="p-5 md:p-6 flex flex-col lg:flex-row gap-8 lg:gap-10">
+        <div className="p-6 flex flex-col gap-6">
           
           {/* Products List */}
-          <div className="flex-1 flex flex-col gap-6">
+          <div className="flex flex-col gap-6 border-b border-border/30 pb-6">
             {cart.map((item: any, i: number) => {
               let unitPrice = Number(item.product.price);
               let extraCharge = 0;
@@ -133,7 +154,6 @@ export default function PreviewPage() {
               }
               const finalProductPrice = (Number(item.product.price) * item.quantity).toFixed(2);
               
-              // Map cart item to OrderItemImage expected format
               const imageItem = {
                 productImage: item.product.image || null,
                 productName: item.product.name,
@@ -141,43 +161,45 @@ export default function PreviewPage() {
               };
               
               return (
-                <div key={item.cartId || i} className="flex flex-col sm:flex-row gap-5 pb-6 border-b border-border/30 last:border-0 last:pb-0">
+                <div key={item.cartId || i} className="grid grid-cols-1 md:grid-cols-[150px_1fr] lg:grid-cols-[180px_1fr_160px] gap-6 w-full pb-6 border-b border-border/30 last:border-0 last:pb-0">
                   {/* Product Image */}
-                  <div className="w-full sm:w-[240px] shrink-0 mx-auto sm:mx-0">
-                    <div className="w-full aspect-[4/3] sm:aspect-auto sm:h-[180px] relative rounded-lg overflow-hidden bg-[#262626] flex items-center justify-center">
-                      <OrderItemImage item={imageItem} size="large" />
-                    </div>
+                  <div className="w-[110px] h-[140px] md:w-[150px] md:h-[190px] lg:w-[180px] lg:h-[220px] shrink-0 mx-auto md:mx-0 relative rounded-lg overflow-hidden bg-[#262626]">
+                    <OrderItemImage item={imageItem} size="large" />
                   </div>
                   
                   {/* Product Details */}
-                  <div className="flex-1 text-sm md:text-base flex flex-col justify-center">
-                    <h4 className="font-bold text-white mb-4 text-base md:text-lg text-center sm:text-left">{item.product.name}</h4>
+                  <div className="flex flex-col text-sm md:text-base justify-center text-center md:text-left">
+                    <h4 className="font-bold text-white mb-4 text-base md:text-lg">{item.product.name}</h4>
                     
-                    <div className="grid grid-cols-[100px_1fr] gap-x-4 gap-y-2 mb-4 text-sm mx-auto sm:mx-0 max-w-xs sm:max-w-none">
+                    <div className="flex flex-col gap-2 mx-auto md:mx-0">
                       {item.size && (
-                        <>
-                          <div className="text-secondary">Size</div>
-                          <div className="text-white">{item.size}</div>
-                        </>
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondary w-24">Size:</span>
+                          <span className="text-white">{item.size}</span>
+                        </div>
                       )}
                       {item.babyWeight && (
-                        <>
-                          <div className="text-secondary">Baby Weight</div>
-                          <div className="text-white">{item.babyWeight}kg</div>
-                        </>
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondary w-24">Baby Weight:</span>
+                          <span className="text-white">{item.babyWeight}kg</span>
+                        </div>
                       )}
-                      <div className="text-secondary">Quantity</div>
-                      <div className="text-white">{item.quantity}</div>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className="text-secondary w-24">Quantity:</span>
+                        <span className="text-white font-medium">{item.quantity}</span>
+                      </div>
                     </div>
+                  </div>
 
-                    <div className="w-full h-px bg-border/30 my-4 hidden sm:block"></div>
-                    <div className="w-full h-px bg-border/30 my-3 block sm:hidden"></div>
-
-                    <div className="grid grid-cols-[100px_1fr] gap-x-4 gap-y-2 text-sm mx-auto sm:mx-0 max-w-xs sm:max-w-none">
-                      <div className="text-secondary">Unit Price</div>
-                      <div className="text-white">₹{unitPrice.toFixed(2)}</div>
-                      <div className="text-secondary">Final Price</div>
-                      <div className="text-white font-medium">₹{finalProductPrice}</div>
+                  {/* Product Price */}
+                  <div className="flex flex-col gap-2 justify-center text-center lg:text-right text-sm md:text-base mt-4 lg:mt-0">
+                    <div className="flex lg:flex-col items-center lg:items-end justify-center lg:justify-start gap-2">
+                      <span className="text-secondary lg:mb-1">Unit Price:</span>
+                      <span className="text-white">₹{unitPrice.toFixed(2)}</span>
+                    </div>
+                    <div className="flex lg:flex-col items-center lg:items-end justify-center lg:justify-start gap-2 mt-2 lg:mt-4">
+                      <span className="text-secondary lg:mb-1">Final Price:</span>
+                      <span className="text-white font-bold">₹{finalProductPrice}</span>
                     </div>
                   </div>
                 </div>
@@ -186,32 +208,33 @@ export default function PreviewPage() {
           </div>
 
           {/* Price Summary */}
-          <div className="lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-l border-border/30 pt-6 lg:pt-0 lg:pl-10 flex flex-col justify-center">
-            <div className="flex justify-between items-center text-sm md:text-base text-secondary mb-4">
-              <span>Subtotal</span>
-              <span className="text-white">₹{Number(cartTotal).toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm md:text-base text-secondary mb-6">
-              <span>Delivery Charge</span>
-              <span className="text-white">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between items-center border-t border-border/30 pt-6">
-              <span className="text-xl font-bold text-white">Total</span>
-              <span className="text-2xl font-bold text-[#fbbf24]">₹{total.toFixed(2)}</span>
+          <div className="flex justify-end w-full">
+            <div className="w-full md:w-[350px] flex flex-col gap-3 text-sm md:text-base">
+              <div className="flex justify-between items-center text-secondary">
+                <span>Subtotal</span>
+                <span className="text-white">₹{Number(cartTotal).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between items-center text-secondary">
+                <span>Delivery Charge</span>
+                <span className="text-white">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between items-center border-t border-border/30 pt-4 mt-2">
+                <span className="text-xl font-bold text-white">Total</span>
+                <span className="text-2xl font-bold text-[#fbbf24]">₹{total.toFixed(2)}</span>
+              </div>
             </div>
           </div>
-
         </div>
       </div>
 
       {/* ACTIONS */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-10 w-full mb-8">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 w-full mb-8">
         <button 
           onClick={() => router.push('/checkout/payment')} 
           disabled={isSubmitting}
-          className="order-2 sm:order-1 flex items-center justify-center w-full sm:w-auto text-white border border-border/50 bg-[#141414] hover:bg-[#1a1a1a] transition-colors"
+          className="flex items-center justify-center w-full sm:w-[200px] text-white border border-border/50 bg-[#141414] hover:bg-[#1a1a1a] transition-colors"
           style={{ 
-            padding: '1rem 2.5rem', 
+            padding: '1rem', 
             fontSize: '1rem', 
             fontWeight: '600', 
             borderRadius: '8px',
@@ -219,16 +242,16 @@ export default function PreviewPage() {
             opacity: isSubmitting ? 0.5 : 1
           }}
         >
-          BACK
+          ← BACK
         </button>
         <button 
           onClick={handleConfirm} 
           disabled={isSubmitting} 
-          className="order-1 sm:order-2 flex items-center justify-center w-full sm:w-auto transition-transform active:scale-95"
+          className="flex items-center justify-center w-full sm:w-[250px] transition-transform active:scale-95"
           style={{ 
             backgroundColor: '#fbbf24',
             color: '#000', 
-            padding: '1rem 3rem', 
+            padding: '1rem', 
             fontSize: '1.1rem', 
             fontWeight: '700', 
             borderRadius: '8px',
