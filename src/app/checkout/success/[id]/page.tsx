@@ -3,7 +3,7 @@
 import { useEffect, useState, use } from 'react';
 import { db } from '@/firebase/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, User, MapPin, Truck, CreditCard, ShoppingBag, AlertCircle, MessageCircle } from 'lucide-react';
 import OrderItemImage from '@/components/OrderItemImage';
 
 export default function OrderSuccessPage({ params }: { params: Promise<{ id: string }> }) {
@@ -40,176 +40,222 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
   const whatsappLink = order.whatsappLink || `https://wa.me/919605737160?text=${encodeURIComponent(`*IZA BOUTIQUE ORDER*\n\n*Order ID:* ${order.orderNumber}\n\nPlease confirm my order.`)}`;
 
   return (
-    <div className="container mx-auto px-4 py-8" style={{ maxWidth: '1100px', overflowX: 'hidden' }}>
+    <div className="container mx-auto px-4 py-8 md:py-12" style={{ maxWidth: '1100px', overflowX: 'hidden', boxSizing: 'border-box' }}>
+      
       {/* HEADER */}
-      <div className="text-center mb-10 md:mb-12">
-        <CheckCircle size={64} className="text-accent mx-auto mb-4" />
-        <h2 className="mb-2 text-3xl md:text-4xl font-bold tracking-tight">Order Received</h2>
-        <p className="text-secondary text-lg md:text-xl mb-1">Order ID: {order.orderNumber}</p>
-        <p className="text-accent text-sm md:text-base font-medium uppercase tracking-wider">Status: {order.orderStatus || 'Pending Confirmation'}</p>
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 md:mb-10 gap-6">
+        <div className="flex items-center gap-4">
+          <div className="text-[#fbbf24] flex-shrink-0">
+             <CheckCircle size={52} strokeWidth={1.5} />
+          </div>
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-1">Order Received</h2>
+            <p className="text-secondary text-sm md:text-base">Thank you! We've received your order.</p>
+          </div>
+        </div>
+        
+        <div className="flex flex-col items-start md:items-end gap-2 text-sm md:text-base w-full md:w-auto">
+          <p className="text-secondary">Order ID: <span className="text-white font-medium">{order.orderNumber}</span></p>
+          <div className="flex items-center gap-2">
+            <span className="text-secondary">Status:</span>
+            <span className="px-3 py-1 rounded-full border border-[#fbbf24]/30 text-[#fbbf24] bg-[#fbbf24]/5 text-xs font-medium tracking-wide">
+              {order.orderStatus || 'Pending Confirmation'}
+            </span>
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10">
+      {/* INFORMATION GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 w-full box-border">
         
-        {/* LEFT COLUMN: DETAILS */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          {order.address && (
-            <div className="card p-5 md:p-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-accent text-lg md:text-xl mb-4 border-b border-border pb-3 font-semibold uppercase tracking-wider">Customer Details</h3>
-                <p className="mb-1.5 font-bold text-white text-lg">{order.address.name}</p>
-                <p className="text-secondary text-base">{order.address.phone}</p>
-              </div>
-              <div>
-                <h3 className="text-accent text-lg md:text-xl mb-4 border-b border-border pb-3 font-semibold uppercase tracking-wider">Delivery Address</h3>
-                <div className="text-secondary text-base leading-relaxed">
-                  <p className="mb-1 text-white">{order.address.address}</p>
-                  <p className="mb-1">{order.address.city}</p>
-                  <p className="mb-1 font-semibold text-accent">{order.address.district}</p>
-                  <p className="mb-1">{order.address.state}</p>
-                  <p>{order.address.pincode}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="card p-5 md:p-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
-            <div>
-              <h3 className="text-accent text-lg md:text-xl mb-4 border-b border-border pb-3 font-semibold uppercase tracking-wider">Delivery Details</h3>
-              <div className="flex flex-col gap-3">
-                <div>
-                  <span className="text-secondary text-xs md:text-sm uppercase tracking-wider block mb-0.5">Method</span>
-                  <span className="text-base font-medium text-white">{order.deliveryMethod}</span>
-                </div>
-                <div>
-                  <span className="text-secondary text-xs md:text-sm uppercase tracking-wider block mb-0.5">Zone</span>
-                  <span className="text-base text-white">{order.deliveryZoneName || 'N/A'}</span>
-                </div>
-                <div>
-                  <span className="text-secondary text-xs md:text-sm uppercase tracking-wider block mb-0.5">Charge</span>
-                  <span className="text-base text-white font-semibold">₹{Number(order.deliveryCharge || 0).toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
-            <div>
-              <h3 className="text-accent text-lg md:text-xl mb-4 border-b border-border pb-3 font-semibold uppercase tracking-wider">Payment Details</h3>
-              <div className="flex flex-col gap-3">
-                <div>
-                  <span className="text-secondary text-xs md:text-sm uppercase tracking-wider block mb-0.5">Payment Method</span>
-                  <span className="text-base font-medium text-white">{order.paymentMethodName}</span>
-                </div>
-              </div>
-            </div>
+        {/* Customer Details */}
+        <div className="card lg:row-span-2 p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
+          <h3 className="text-[#fbbf24] text-sm md:text-base mb-5 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
+            <User size={16} />
+            Customer Details
+          </h3>
+          <div className="grid grid-cols-[80px_1fr] md:grid-cols-[100px_1fr] gap-x-4 gap-y-4 text-sm">
+            <div className="text-secondary">Name</div>
+            <div className="text-white font-medium">{order.address?.name}</div>
+            
+            <div className="text-secondary">Phone</div>
+            <div className="text-white font-medium">{order.address?.phone}</div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: PRODUCTS & SUMMARY */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <div className="card p-5 md:p-8">
-            <h3 className="text-accent text-xl md:text-2xl mb-6 border-b border-border pb-3 font-bold">Order Summary</h3>
-            
-            <div className="flex flex-col gap-6 md:gap-8 mb-8">
-              {order.items && order.items.map((item: any, i: number) => {
-                let unitPrice = Number(item.price);
-                let extraCharge = 0;
-                if (item.size === '8 month - 1 year') {
-                  extraCharge = 100;
-                  unitPrice -= 100;
-                }
-                const finalProductPrice = (Number(item.price) * item.quantity).toFixed(2);
-                
-                return (
-                  <div key={i} className="flex flex-col items-center sm:items-start sm:flex-row gap-5 border-b border-border/50 pb-6 last:border-0 last:pb-0">
-                    <div className="w-full sm:w-[120px] shrink-0 flex justify-center" style={{ maxWidth: '320px' }}>
-                      <div className="w-full aspect-square relative rounded-md overflow-hidden bg-[#262626]" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <OrderItemImage item={item} size="large" />
-                      </div>
-                    </div>
-                    <div className="flex-1 w-full text-center sm:text-left flex flex-col justify-center">
-                      <p className="font-bold text-lg md:text-xl mb-2 text-white leading-tight">{item.productName}</p>
-                      
-                      <div className="flex flex-col gap-1.5 mb-4 text-secondary text-sm md:text-base">
-                        {item.size && <p>Size: <span className="text-white">{item.size}</span></p>}
-                        {item.babyWeight && <p>Weight: <span className="text-white">{item.babyWeight}kg</span></p>}
-                        <p>Quantity: <span className="text-white font-medium">{item.quantity}</span></p>
-                      </div>
+        {/* Delivery Address */}
+        <div className="card lg:row-span-2 p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
+          <h3 className="text-[#fbbf24] text-sm md:text-base mb-5 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
+            <MapPin size={16} />
+            Delivery Address
+          </h3>
+          <div className="text-white text-sm leading-relaxed" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+             {order.address?.address}<br/>
+             {order.address?.city}<br/>
+             <span className="uppercase">{order.address?.district}</span><br/>
+             {order.address?.state}<br/>
+             {order.address?.pincode}
+          </div>
+        </div>
 
-                      <div className="bg-[#1a1a1a] rounded p-3 text-left">
-                        <div className="flex justify-between items-center text-sm md:text-base mb-1">
-                          <span className="text-secondary">Unit Price:</span>
-                          <span className="text-white">₹{unitPrice.toFixed(2)}</span>
-                        </div>
-                        {extraCharge > 0 && (
-                          <div className="flex justify-between items-center text-sm md:text-base mb-1">
-                            <span className="text-secondary">Size Extra Charge:</span>
-                            <span className="text-accent">+₹{extraCharge.toFixed(2)}</span>
-                          </div>
-                        )}
-                        <div className="flex justify-between items-center text-sm md:text-base mt-2 pt-2 border-t border-border">
-                          <span className="text-secondary font-medium">Final Price:</span>
-                          <span className="text-white font-bold">₹{finalProductPrice}</span>
-                        </div>
-                      </div>
+        {/* Delivery Details */}
+        <div className="card p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] w-full box-border">
+          <h3 className="text-[#fbbf24] text-sm md:text-base mb-4 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
+            <Truck size={16} />
+            Delivery Details
+          </h3>
+          <div className="grid grid-cols-[70px_1fr] gap-x-4 gap-y-3 text-sm">
+            <div className="text-secondary">Method</div>
+            <div className="text-white font-medium">{order.deliveryMethod}</div>
+            
+            <div className="text-secondary">Zone</div>
+            <div className="text-white font-medium">{order.deliveryZoneName || 'N/A'}</div>
+            
+            <div className="text-secondary">Charge</div>
+            <div className="text-white font-medium">₹{Number(order.deliveryCharge || 0).toFixed(2)}</div>
+          </div>
+        </div>
+
+        {/* Payment Details */}
+        <div className="card p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] w-full box-border">
+          <h3 className="text-[#fbbf24] text-sm md:text-base mb-4 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
+            <CreditCard size={16} />
+            Payment Details
+          </h3>
+          <div className="grid grid-cols-[70px_1fr] gap-x-4 gap-y-3 text-sm items-center">
+            <div className="text-secondary leading-tight">Payment<br/>Method</div>
+            <div className="text-white font-medium">{order.paymentMethodName}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ORDER SUMMARY */}
+      <div className="card border border-border/50 rounded-xl bg-[#141414] overflow-hidden mb-8 w-full box-border">
+        <div className="p-5 md:p-6 border-b border-border/30">
+          <h3 className="text-[#fbbf24] text-sm md:text-base flex items-center gap-2 font-medium tracking-wide">
+            <ShoppingBag size={18} />
+            Order Summary
+          </h3>
+        </div>
+        
+        <div className="p-5 md:p-6 flex flex-col lg:flex-row gap-8 lg:gap-10">
+          
+          {/* Products List */}
+          <div className="flex-1 flex flex-col gap-6">
+            {order.items && order.items.map((item: any, i: number) => {
+              let unitPrice = Number(item.price);
+              let extraCharge = 0;
+              if (item.size === '8 month - 1 year') {
+                extraCharge = 100;
+                unitPrice -= 100;
+              }
+              const finalProductPrice = (Number(item.price) * item.quantity).toFixed(2);
+              
+              return (
+                <div key={i} className="flex flex-col sm:flex-row gap-5 pb-6 border-b border-border/30 last:border-0 last:pb-0">
+                  {/* Product Image */}
+                  <div className="w-full sm:w-[240px] shrink-0 mx-auto sm:mx-0">
+                    <div className="w-full aspect-[4/3] sm:aspect-auto sm:h-[180px] relative rounded-lg overflow-hidden bg-[#262626] flex items-center justify-center">
+                      <OrderItemImage item={item} size="large" />
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                  
+                  {/* Product Details */}
+                  <div className="flex-1 text-sm md:text-base flex flex-col justify-center">
+                    <h4 className="font-bold text-white mb-4 text-base md:text-lg text-center sm:text-left">{item.productName}</h4>
+                    
+                    <div className="grid grid-cols-[100px_1fr] gap-x-4 gap-y-2 mb-4 text-sm mx-auto sm:mx-0 max-w-xs sm:max-w-none">
+                      {item.size && (
+                        <>
+                          <div className="text-secondary">Size</div>
+                          <div className="text-white">{item.size}</div>
+                        </>
+                      )}
+                      {item.babyWeight && (
+                        <>
+                          <div className="text-secondary">Baby Weight</div>
+                          <div className="text-white">{item.babyWeight}kg</div>
+                        </>
+                      )}
+                      <div className="text-secondary">Quantity</div>
+                      <div className="text-white">{item.quantity}</div>
+                    </div>
 
-            <div className="bg-background/80 rounded-xl p-5 border border-border">
-              <div className="flex justify-between items-center mb-3 text-secondary text-base md:text-lg">
-                <span>Subtotal</span>
-                <span>₹{Number(order.subtotal).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center mb-5 text-secondary text-base md:text-lg">
-                <span>Delivery Charge</span>
-                <span>₹{Number(order.deliveryCharge || 0).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center border-t border-border pt-4">
-                <span className="text-xl md:text-2xl font-bold text-white">Total</span>
-                <span className="text-2xl md:text-3xl font-bold text-accent">₹{Number(order.total).toFixed(2)}</span>
-              </div>
+                    <div className="w-full h-px bg-border/30 my-4 hidden sm:block"></div>
+                    <div className="w-full h-px bg-border/30 my-3 block sm:hidden"></div>
+
+                    <div className="grid grid-cols-[100px_1fr] gap-x-4 gap-y-2 text-sm mx-auto sm:mx-0 max-w-xs sm:max-w-none">
+                      <div className="text-secondary">Unit Price</div>
+                      <div className="text-white">₹{unitPrice.toFixed(2)}</div>
+                      <div className="text-secondary">Final Price</div>
+                      <div className="text-white font-medium">₹{finalProductPrice}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Price Summary */}
+          <div className="lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-l border-border/30 pt-6 lg:pt-0 lg:pl-10 flex flex-col justify-center">
+            <div className="flex justify-between items-center text-sm md:text-base text-secondary mb-4">
+              <span>Subtotal</span>
+              <span className="text-white">₹{Number(order.subtotal).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center text-sm md:text-base text-secondary mb-6">
+              <span>Delivery Charge</span>
+              <span className="text-white">₹{Number(order.deliveryCharge || 0).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center border-t border-border/30 pt-6">
+              <span className="text-xl font-bold text-white">Total</span>
+              <span className="text-2xl font-bold text-[#fbbf24]">₹{Number(order.total).toFixed(2)}</span>
             </div>
           </div>
+
         </div>
       </div>
 
-      {/* WHATSAPP CTA - FULL WIDTH RESPONSIVE BLOCK */}
-      <div className="bg-[#111] border border-[#25D366]/40 p-6 md:p-10 rounded-2xl text-center shadow-lg shadow-[#25D366]/5 relative overflow-hidden mb-12">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#25D366] to-transparent opacity-50"></div>
+      {/* WHATSAPP CTA */}
+      <div className="border border-[#fbbf24]/40 rounded-xl bg-[#141414] overflow-hidden p-6 md:p-10 w-full box-border">
+        <div className="flex items-start gap-4 md:gap-6 max-w-3xl mx-auto mb-8">
+          <AlertCircle size={40} className="text-[#fbbf24] flex-shrink-0 mt-1" strokeWidth={1.5} />
+          <div>
+            <h4 className="text-[#fbbf24] font-semibold text-base md:text-lg mb-2">
+              Important: Please send your order details to us on WhatsApp.
+            </h4>
+            <p className="text-secondary text-sm md:text-base leading-relaxed">
+              Your order will be confirmed only after we reply to you on WhatsApp and provide/confirm the payment details. Please wait for our WhatsApp confirmation before making any payment.
+            </p>
+          </div>
+        </div>
         
-        <p className="mb-6 md:mb-8 font-semibold text-[#fbbf24] text-base md:text-xl leading-relaxed max-w-3xl mx-auto">
-          Important: Please send your order details to us on WhatsApp. Your order will be confirmed only after we reply to you on WhatsApp and provide/confirm the payment details. Please wait for our WhatsApp confirmation before making any payment.
-        </p>
-        
-        <div className="flex justify-center">
+        <div className="text-center w-full">
           <a 
             href={whatsappLink} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="flex items-center justify-center w-full sm:w-auto"
+            className="flex items-center justify-center w-full sm:w-auto gap-3 mx-auto inline-flex box-border"
             style={{ 
-              backgroundColor: '#25D366', 
+              backgroundColor: '#1E8E3E',
               color: '#fff', 
-              padding: '1.25rem 2rem', 
+              padding: '1rem 2.5rem', 
               fontSize: '1rem', 
-              fontWeight: '700', 
-              textTransform: 'uppercase', 
-              letterSpacing: '0.05em', 
-              borderRadius: '50px',
+              fontWeight: '600', 
+              borderRadius: '8px',
               textDecoration: 'none',
-              boxShadow: '0 4px 14px 0 rgba(37, 211, 102, 0.39)',
-              minHeight: '60px' // Comfortable touch target on mobile
+              minHeight: '50px'
             }}
           >
-            <span className="truncate">Send Order Details to WhatsApp</span>
+            <MessageCircle size={20} className="flex-shrink-0" />
+            <span className="truncate">SEND ORDER DETAILS TO WHATSAPP</span>
           </a>
+          
+          <p className="text-secondary text-xs md:text-sm mt-5 leading-relaxed text-center max-w-2xl mx-auto">
+            After sending the order details, please wait for our reply.<br className="hidden sm:block"/> We will confirm your order and share the required payment details through WhatsApp.
+          </p>
         </div>
-        
-        <p className="text-secondary text-sm md:text-base mt-6 md:mt-8 max-w-2xl mx-auto leading-relaxed">
-          After sending the order details, please wait for our reply. We will confirm your order and share the required payment details through WhatsApp.
-        </p>
       </div>
+      
     </div>
   );
 }
