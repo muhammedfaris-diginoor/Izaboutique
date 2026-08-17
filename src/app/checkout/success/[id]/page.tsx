@@ -41,22 +41,17 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
   return (
     <div className="w-full min-h-[70vh] flex items-center justify-center p-4">
       <div 
-        className="border border-[#333333] rounded-[20px] bg-[#1a1a1a] p-8 md:p-10 w-full max-w-[450px] shadow-2xl flex flex-col items-center text-center relative overflow-hidden" 
+        className="success-card border border-[#333] rounded-[12px] bg-[#1f1f1f] p-[28px_20px] md:p-[40px_32px] w-[calc(100%-32px)] md:w-full max-w-[520px] shadow-xl flex flex-col items-center text-center mx-auto box-border" 
       >
-        {/* Subtle background glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[250px] h-[150px] bg-[#d4af5a]/10 blur-[60px] rounded-full pointer-events-none"></div>
-
-        <div className="mb-6 relative z-10">
-          <div className="w-[80px] h-[80px] rounded-full bg-[#d4af5a]/10 flex items-center justify-center border border-[#d4af5a]/20">
-            <CheckCircle size={40} className="text-[#d4af5a]" strokeWidth={2} />
-          </div>
+        <div className="mb-4 md:mb-[20px] flex justify-center">
+          <CheckCircle size={64} className="text-[#d4af5a]" strokeWidth={1.5} />
         </div>
         
-        <h2 className="text-[#f5f5f5] text-[28px] md:text-[32px] mb-4 font-semibold relative z-10" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
+        <h2 className="text-white text-[24px] md:text-[32px] mb-4 font-semibold" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
           Order Generated!
         </h2>
         
-        <p className="text-[#b8b8b8] text-[15px] md:text-[16px] leading-[1.6] mb-10 relative z-10">
+        <p className="text-[#cfcfcf] text-[14px] md:text-[16px] leading-[1.6] max-w-[430px] mx-auto">
           Your order has been recorded. To complete the purchase, please confirm it via WhatsApp. We will provide payment details there.
         </p>
         
@@ -64,20 +59,24 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
           href={whatsappLink} 
           target="_blank" 
           rel="noopener noreferrer"
-          className="flex items-center justify-center w-full transition-all active:scale-95 shadow-[0_10px_25px_rgba(34,197,94,0.3)] hover:shadow-[0_12px_30px_rgba(34,197,94,0.4)] hover:-translate-y-1 relative z-10"
+          className="flex items-center justify-center w-full max-w-[360px] transition-transform active:scale-95 mx-auto mt-[24px]"
           style={{ 
             backgroundColor: '#22c55e', 
             color: '#fff', 
             fontWeight: '600', 
-            borderRadius: '50px',
+            borderRadius: '8px',
             textDecoration: 'none',
-            minHeight: '56px',
-            fontSize: '16px',
-            letterSpacing: '0.02em'
+            height: '54px',
+            fontSize: '15px',
+            gap: '8px'
           }}
         >
           CONFIRM ON WHATSAPP
         </a>
+        
+        <p className="text-[#999] text-[12px] md:text-[13px] mt-[16px] max-w-[360px] mx-auto">
+          After sending the order details, please wait for our reply.
+        </p>
       </div>
     </div>
   );
