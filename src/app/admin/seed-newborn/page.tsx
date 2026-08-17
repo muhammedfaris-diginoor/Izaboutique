@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { db } from '@/firebase/firebase';
-import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp } from '@firebase/firestore';
+import { collection, addDoc, getDocs, deleteDoc, query, where, serverTimestamp, doc, updateDoc } from '@firebase/firestore';
 import { scanNewbornProducts } from '@/actions/scan-products';
 
 export default function SeedNewbornPage() {
@@ -26,57 +26,89 @@ export default function SeedNewbornPage() {
       const q = query(collection(db, 'products'), where('categoryId', '==', 'newborn'));
       const snapshot = await getDocs(q);
       
-      const existingImages = new Set<string>();
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.images) {
-          try {
-            const imgs = typeof data.images === 'string' && data.images.trim().startsWith('[') 
-              ? JSON.parse(data.images) 
-              : [data.images];
-            if (imgs && imgs.length > 0) {
-              existingImages.add(imgs[0]);
-            }
-          } catch (e) {
-            existingImages.add(data.images);
-          }
-        }
+      const existingProducts = new Map<string, any>();
+      snapshot.forEach(docSnap => {
+        existingProducts.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
       });
-      addLog(`Found ${existingImages.size} existing newborn products in DB.`);
+      addLog(`Found ${existingProducts.size} existing newborn products in DB.`);
 
-      addLog('Identifying new products to add...');
+      addLog('Identifying products to add or update...');
       let added = 0;
+      let updated = 0;
+      let skipped = 0;
+      
       for (const item of newbornProducts) {
         const imagePath = `/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`;
+        const expectedName = `Newborn ${item.gender === 'boy' ? 'Boy' : 'Girl'} Dress ${item.id}`;
         
-        if (existingImages.has(imagePath)) {
-          continue; // Skip if already exists
+        let existingProd: any = null;
+        for (const [_, p] of Array.from(existingProducts.entries())) {
+          let imgs = [];
+          try {
+            imgs = typeof p.images === 'string' && p.images.trim().startsWith('[') 
+              ? JSON.parse(p.images) : [p.images];
+          } catch(e) { imgs = [p.images]; }
+          if (imgs.includes(imagePath) || p.name === expectedName) {
+            existingProd = p;
+            break;
+          }
         }
 
-        const productData = {
-          name: `Newborn ${item.gender === 'boy' ? 'Boy' : 'Girl'} Dress ${item.id}`,
-          description: `Beautiful traditional Nooluket dress for newborn ${item.gender}s.`,
-          price: item.price,
-          categoryId: "newborn",
-          categoryName: "Newborn Nooluket",
-          gender: item.gender,
-          images: JSON.stringify([imagePath]),
-          isAvailable: true,
-          stock: 10,
-          requiresMeasurements: false,
-          customSizeEnabled: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        };
-        
-        await addDoc(collection(db, 'products'), productData);
-        added++;
-        addLog(`Added ${productData.name} - ₹${productData.price}`);
+        if (existingProd) {
+          let imgs = [];
+          try { imgs = typeof existingProd.images === 'string' && existingProd.images.trim().startsWith('[') ? JSON.parse(existingProd.images) : [existingProd.images]; } catch(e) { imgs = [existingProd.images]; }
+          
+          let needsUpdate = false;
+          const updates: any = {};
+          
+          if (existingProd.price !== item.price) {
+            updates.price = item.price;
+            needsUpdate = true;
+          }
+          if (!imgs.includes(imagePath)) {
+            updates.images = JSON.stringify([imagePath]);
+            needsUpdate = true;
+          }
+          
+          if (needsUpdate) {
+            await updateDoc(doc(db, 'products', existingProd.id), updates);
+            updated++;
+            addLog(`UPDATED: ${expectedName} - ₹${item.price}`);
+          } else {
+            skipped++;
+            // addLog(`SKIPPED: ${expectedName} (Duplicate/No Change)`);
+          }
+        } else {
+          const productData = {
+            name: expectedName,
+            description: `Beautiful traditional Nooluket dress for newborn ${item.gender}s.`,
+            price: item.price,
+            categoryId: "newborn",
+            categoryName: "Newborn Nooluket",
+            gender: item.gender,
+            images: JSON.stringify([imagePath]),
+            isAvailable: true,
+            stock: 10,
+            requiresMeasurements: false,
+            customSizeEnabled: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          };
+          
+          await addDoc(collection(db, 'products'), productData);
+          added++;
+          addLog(`CREATED: ${productData.name} - ₹${productData.price}`);
+        }
       }
       
-      addLog(`Successfully added ${added} new products!`);
-      if (added === 0) addLog('No new products found to add.');
-      addLog('DONE! You can now visit the Newborn Category on the website.');
+      addLog('=============================================');
+      addLog(`REPORT:`);
+      addLog(`LOCAL IMAGES FOUND: ${newbornProducts.length}`);
+      addLog(`NEW FIREBASE PRODUCTS CREATED: ${added}`);
+      addLog(`EXISTING PRODUCTS UPDATED: ${updated}`);
+      addLog(`DUPLICATES SKIPPED: ${skipped}`);
+      addLog('=============================================');
+      addLog('DONE! You can now verify the live Vercel website.');
     } catch (err: any) {
       addLog(`ERROR: ${err.message}`);
     } finally {
