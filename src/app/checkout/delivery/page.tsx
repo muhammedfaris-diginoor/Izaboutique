@@ -36,11 +36,6 @@ export default function DeliveryPage() {
       return;
     }
 
-    if (!checkoutData.address || !checkoutData.address.name || !checkoutData.address.phone || !checkoutData.address.address || !checkoutData.address.city || !checkoutData.address.district || !checkoutData.address.state || !checkoutData.address.pincode) {
-      router.replace('/checkout/address');
-      return;
-    }
-    
     const fetchMethods = async () => {
       try {
         const q = query(
@@ -99,9 +94,9 @@ export default function DeliveryPage() {
     };
     
     fetchMethods();
-  }, [cart, router, selected]);
+  }, [cart, router, selected, checkoutData.address]);
 
-  if (cart.length === 0 || !checkoutData.address || !checkoutData.address.name) return null;
+  if (cart.length === 0) return null;
 
   const handleNext = () => {
     const option = methods.find(o => o.id === selected);
@@ -113,7 +108,7 @@ export default function DeliveryPage() {
         deliveryZoneName: option.zoneName,
         deliveryCharge: option.charge
       });
-      router.push('/checkout/payment');
+      router.push('/checkout/address');
     }
   };
 
@@ -148,9 +143,8 @@ export default function DeliveryPage() {
         </div>
       )}
 
-      <div className="mt-8 flex justify-between">
-        <button type="button" onClick={() => router.push('/checkout/address')} className="btn-outline">Back</button>
-        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: PAYMENT</button>
+      <div className="mt-8 flex justify-end">
+        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: ADDRESS</button>
       </div>
     </div>
   );

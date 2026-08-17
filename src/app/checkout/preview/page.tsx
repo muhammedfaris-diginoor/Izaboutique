@@ -17,16 +17,14 @@ export default function PreviewPage() {
     
     if (cart.length === 0) {
       router.replace('/cart');
-    } else if (!checkoutData.address || !checkoutData.address.name) {
-      router.replace('/checkout/address');
     } else if (!checkoutData.deliveryMethodId) {
       router.replace('/checkout/delivery');
-    } else if (!checkoutData.paymentMethodId) {
-      router.replace('/checkout/payment');
+    } else if (!checkoutData.address || !checkoutData.address.name) {
+      router.replace('/checkout/address');
     }
   }, [cart, checkoutData, router, isSubmitting]);
 
-  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) && !isSubmitting) return null;
+  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId) && !isSubmitting) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
@@ -108,25 +106,6 @@ export default function PreviewPage() {
             <div className="text-secondary">Charge</div>
             <div className="text-white font-medium">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
           </div>
-        </div>
-
-        {/* Payment Details */}
-        <div className="card p-5 md:p-6 border border-border/50 rounded-xl bg-[#141414] w-full box-border flex flex-col justify-between">
-          <div>
-            <h3 className="text-[#fbbf24] text-sm md:text-base mb-4 flex items-center gap-2 font-medium tracking-wide border-b border-border/30 pb-3">
-              <CreditCard size={16} />
-              Payment Details
-            </h3>
-            <div className="grid grid-cols-[70px_1fr] gap-x-4 gap-y-3 text-sm items-center">
-              <div className="text-secondary leading-tight">Payment<br/>Method</div>
-              <div className="text-white font-medium">{checkoutData.paymentMethodName}</div>
-            </div>
-          </div>
-          {(checkoutData.paymentMethodName?.toLowerCase().includes('upi') || checkoutData.paymentMethodName?.toLowerCase().includes('bank transfer')) && (
-            <div className="mt-4 pt-4 border-t border-border/30 text-xs text-secondary leading-relaxed">
-              * Note: Please contact us on WhatsApp before making the payment.
-            </div>
-          )}
         </div>
       </div>
 
@@ -226,7 +205,7 @@ export default function PreviewPage() {
       {/* ACTIONS */}
       <div className="flex flex-col sm:flex-row justify-between gap-4 mt-10 w-full mb-8">
         <button 
-          onClick={() => router.push('/checkout/payment')} 
+          onClick={() => router.push('/checkout/address')} 
           disabled={isSubmitting}
           className="order-2 sm:order-1 flex items-center justify-center w-full sm:w-auto text-white border border-border/50 bg-[#141414] hover:bg-[#1a1a1a] transition-colors"
           style={{ 
