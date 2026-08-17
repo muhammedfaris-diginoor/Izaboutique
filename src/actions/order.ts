@@ -29,14 +29,14 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
 
     // Calculate WhatsApp Message
     let msg = `*IZA BOUTIQUE ORDER*\n\n`;
-    msg += `*Order ID:* ${orderNumber}\n\n`;
+    msg += `Order ID: ${orderNumber}\n\n`;
     
     if (checkoutData.address) {
-      msg += `*CUSTOMER DETAILS*\n`;
+      msg += `*Customer:*\n`;
       msg += `Name: ${checkoutData.address.name}\n`;
       msg += `Phone: ${checkoutData.address.phone}\n\n`;
       
-      msg += `*DELIVERY ADDRESS*\n`;
+      msg += `*Complete Delivery Address:*\n`;
       msg += `Address: ${checkoutData.address.address}\n`;
       msg += `City / Town: ${checkoutData.address.city}\n`;
       msg += `District: ${checkoutData.address.district}\n`;
@@ -44,13 +44,13 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       msg += `Pincode: ${checkoutData.address.pincode}\n\n`;
     }
 
-    msg += `*ORDER DETAILS*\n\n`;
+    msg += `*Products:*\n\n`;
     
     const orderItemsData = cart.map(item => {
       const customMeasurementsStr = item.customMeasurements ? JSON.stringify(item.customMeasurements) : null;
       
-      msg += `*${item.product.name}*\n`;
-      if (item.size) msg += `Size: ${item.size}\n`;
+      msg += `Product Name: ${item.product.name}\n`;
+      if (item.size) msg += `Selected Baby Size: ${item.size}\n`;
       if (item.babyWeight) msg += `Baby Weight: ${item.babyWeight}kg\n`;
       if (item.customMeasurements) {
         msg += `Custom: `;
@@ -79,7 +79,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       if (extraCharge > 0) {
         msg += `Size Extra Charge: ₹${extraCharge.toFixed(2)}\n`;
       }
-      msg += `\n`;
+      msg += `Final Product Price: ₹${(Number(item.product.price) * item.quantity).toFixed(2)}\n\n`;
       
       return {
         productId: item.product.id,
@@ -94,15 +94,15 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
       };
     });
 
-    msg += `*DELIVERY*\n`;
-    msg += `Method: ${checkoutData.deliveryMethod}\n`;
-    msg += `Zone: ${checkoutData.deliveryZoneName || 'N/A'}\n`;
-    msg += `Charge: ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n\n`;
+    msg += `*Delivery:*\n`;
+    msg += `Delivery Method: ${checkoutData.deliveryMethod}\n`;
+    msg += `Delivery Zone: ${checkoutData.deliveryZoneName || 'N/A'}\n`;
+    msg += `Delivery Charge: ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n\n`;
     
-    msg += `*PAYMENT*\n`;
-    msg += `Method: ${checkoutData.paymentMethodName || 'Not recorded'}\n\n`;
+    msg += `*Payment:*\n`;
+    msg += `Payment Method: ${checkoutData.paymentMethodName || 'Not recorded'}\n\n`;
 
-    msg += `*PRICE SUMMARY*\n`;
+    msg += `*Price:*\n`;
     msg += `Subtotal: ₹${subtotal.toFixed(2)}\n`;
     msg += `Delivery Charge: ₹${Number(checkoutData.deliveryCharge).toFixed(2)}\n`;
     msg += `Total: ₹${total.toFixed(2)}\n`;
