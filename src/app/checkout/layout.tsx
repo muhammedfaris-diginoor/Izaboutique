@@ -8,6 +8,10 @@ import './checkout.css';
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   
+  if (pathname.includes('/success')) {
+    return <>{children}</>;
+  }
+  
   const steps = [
     { name: 'Address', path: '/checkout/address' },
     { name: 'Delivery', path: '/checkout/delivery' },
@@ -15,9 +19,11 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
     { name: 'Preview', path: '/checkout/preview' }
   ];
 
+  const isPreview = pathname === '/checkout/preview';
+
   return (
-    <div className="container checkout-container">
-      <h1 className="checkout-title">Checkout</h1>
+    <div className={`container mx-auto px-4 py-8 ${isPreview ? 'max-w-[1100px]' : 'max-w-[800px]'}`}>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-8 text-center">Checkout</h1>
       
       <div className="checkout-stepper">
         {steps.map((step, index) => {
@@ -32,7 +38,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
         })}
       </div>
 
-      <div className="checkout-content">
+      <div className={isPreview ? '' : 'checkout-content'}>
         {children}
       </div>
     </div>
