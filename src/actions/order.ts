@@ -182,7 +182,7 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
 
 export async function deleteOrderAtomic(orderId: string, orderNumber: string) {
   try {
-    const parts = orderNumber.split('-');
+    const parts = orderNumber ? orderNumber.split('-') : [];
     let sequenceToRelease: number | null = null;
     if (parts.length === 3) {
       const parsed = parseInt(parts[2], 10);
@@ -192,21 +192,24 @@ export async function deleteOrderAtomic(orderId: string, orderNumber: string) {
     }
 
     await runTransaction(db, async (transaction) => {
-      // 1. Delete order
+      const counterRef = doc(db, 'metadata', 'orderCounter');
+      let counterDoc = null;
+      
+      // READS MUST COME BEFORE WRITES IN FIRESTORE TRANSACTIONS
+      if (sequenceToRelease !== null) {
+        counterDoc = await transaction.get(counterRef);
+      }
+
+      // WRITES
       const orderRef = doc(db, 'orders', orderId);
       transaction.delete(orderRef);
 
-      // 2. Recycle sequence if valid
-      if (sequenceToRelease !== null) {
-        const counterRef = doc(db, 'metadata', 'orderCounter');
-        const counterDoc = await transaction.get(counterRef);
-        if (counterDoc.exists()) {
-          const data = counterDoc.data();
-          const availableNumbers: number[] = data.availableNumbers || [];
-          if (!availableNumbers.includes(sequenceToRelease)) {
-            availableNumbers.push(sequenceToRelease);
-            transaction.update(counterRef, { availableNumbers });
-          }
+      if (sequenceToRelease !== null && counterDoc && counterDoc.exists()) {
+        const data = counterDoc.data();
+        const availableNumbers: number[] = data.availableNumbers || [];
+        if (!availableNumbers.includes(sequenceToRelease)) {
+          availableNumbers.push(sequenceToRelease);
+          transaction.update(counterRef, { availableNumbers });
         }
       }
     });
