@@ -154,15 +154,15 @@ export default function PaymentPage() {
         </div>
       )}
 
-      <div className="mt-8 flex justify-between">
+      <div className="mt-8 flex justify-between gap-4">
         <button 
           type="button" 
           onClick={() => router.push('/checkout/delivery')} 
-          className="btn-outline"
+          className="btn-outline w-full md:w-auto"
         >
-          Back
+          BACK
         </button>
-        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: PREVIEW</button>
+        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary w-full md:w-auto">NEXT STEP</button>
       </div>
     </div>
   );

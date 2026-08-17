@@ -17,14 +17,16 @@ export default function PreviewPage() {
     
     if (cart.length === 0) {
       router.replace('/cart');
+    } else if (!checkoutData.address || !checkoutData.address.name || !checkoutData.address.phone || !checkoutData.address.address || !checkoutData.address.city || !checkoutData.address.district || !checkoutData.address.state || !checkoutData.address.pincode) {
+      router.replace('/checkout/address');
     } else if (!checkoutData.deliveryMethodId) {
       router.replace('/checkout/delivery');
-    } else if (!checkoutData.address || !checkoutData.address.name) {
-      router.replace('/checkout/address');
+    } else if (!checkoutData.paymentMethodId) {
+      router.replace('/checkout/payment');
     }
   }, [cart, checkoutData, router, isSubmitting]);
 
-  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId) && !isSubmitting) return null;
+  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) && !isSubmitting) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
@@ -205,7 +207,7 @@ export default function PreviewPage() {
       {/* ACTIONS */}
       <div className="flex flex-col sm:flex-row justify-between gap-4 mt-10 w-full mb-8">
         <button 
-          onClick={() => router.push('/checkout/address')} 
+          onClick={() => router.push('/checkout/payment')} 
           disabled={isSubmitting}
           className="order-2 sm:order-1 flex items-center justify-center w-full sm:w-auto text-white border border-border/50 bg-[#141414] hover:bg-[#1a1a1a] transition-colors"
           style={{ 

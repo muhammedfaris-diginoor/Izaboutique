@@ -36,6 +36,12 @@ export default function DeliveryPage() {
       return;
     }
 
+    // Delivery step requires Address step to be completed first
+    if (!checkoutData.address || !checkoutData.address.name || !checkoutData.address.phone || !checkoutData.address.address || !checkoutData.address.city || !checkoutData.address.district || !checkoutData.address.state || !checkoutData.address.pincode) {
+      router.replace('/checkout/address');
+      return;
+    }
+
     const fetchMethods = async () => {
       try {
         const q = query(
@@ -108,7 +114,7 @@ export default function DeliveryPage() {
         deliveryZoneName: option.zoneName,
         deliveryCharge: option.charge
       });
-      router.push('/checkout/address');
+      router.push('/checkout/payment');
     }
   };
 
@@ -143,8 +149,9 @@ export default function DeliveryPage() {
         </div>
       )}
 
-      <div className="mt-8 flex justify-end">
-        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary">NEXT: ADDRESS</button>
+      <div className="mt-8 flex justify-between gap-4">
+        <button type="button" onClick={() => router.push('/checkout/address')} className="btn-outline w-full md:w-auto">BACK</button>
+        <button type="button" onClick={handleNext} disabled={!selected || methods.length === 0} className="btn-primary w-full md:w-auto">NEXT STEP</button>
       </div>
     </div>
   );
