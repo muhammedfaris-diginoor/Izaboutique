@@ -11,6 +11,8 @@ export default function PreviewPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (isSubmitting) return; // Prevent redirecting when cart is cleared during order placement
+    
     if (cart.length === 0) {
       router.replace('/cart');
     } else if (!checkoutData.address || !checkoutData.address.name) {
@@ -20,9 +22,9 @@ export default function PreviewPage() {
     } else if (!checkoutData.paymentMethodId) {
       router.replace('/checkout/payment');
     }
-  }, [cart, checkoutData.address, checkoutData.deliveryMethodId, checkoutData.paymentMethodId, router]);
+  }, [cart, checkoutData.address, checkoutData.deliveryMethodId, checkoutData.paymentMethodId, router, isSubmitting]);
 
-  if (cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) return null;
+  if ((cart.length === 0 || !checkoutData.address || !checkoutData.address.name || !checkoutData.deliveryMethodId || !checkoutData.paymentMethodId) && !isSubmitting) return null;
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
