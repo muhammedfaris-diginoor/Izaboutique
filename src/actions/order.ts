@@ -12,13 +12,26 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     const orderSequence = await runTransaction(db, async (transaction) => {
       const counterDoc = await transaction.get(counterRef);
       let newCount = 1400; // Default start value
+      
       if (counterDoc.exists()) {
-        newCount = (counterDoc.data().count || 1400) + 1;
-        transaction.update(counterRef, { count: newCount });
+        const data = counterDoc.data();
+        const availableNumbers: number[] = data.availableNumbers || [];
+        
+        if (availableNumbers.length > 0) {
+          // Sort ascending so we take the lowest available number
+          availableNumbers.sort((a, b) => a - b);
+          const reusedNumber = availableNumbers.shift()!;
+          transaction.update(counterRef, { availableNumbers });
+          return reusedNumber;
+        } else {
+          newCount = (data.count || 1400) + 1;
+          transaction.update(counterRef, { count: newCount });
+          return newCount;
+        }
       } else {
-        transaction.set(counterRef, { count: newCount });
+        transaction.set(counterRef, { count: newCount, availableNumbers: [] });
+        return newCount;
       }
-      return newCount;
     });
 
     const today = new Date();
@@ -164,5 +177,43 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
   } catch (error) {
     console.error('Failed to create order:', error);
     return { success: false, error: 'Failed to create order' };
+  }
+}
+
+export async function deleteOrderAtomic(orderId: string, orderNumber: string) {
+  try {
+    const parts = orderNumber.split('-');
+    let sequenceToRelease: number | null = null;
+    if (parts.length === 3) {
+      const parsed = parseInt(parts[2], 10);
+      if (!isNaN(parsed)) {
+        sequenceToRelease = parsed;
+      }
+    }
+
+    await runTransaction(db, async (transaction) => {
+      // 1. Delete order
+      const orderRef = doc(db, 'orders', orderId);
+      transaction.delete(orderRef);
+
+      // 2. Recycle sequence if valid
+      if (sequenceToRelease !== null) {
+        const counterRef = doc(db, 'metadata', 'orderCounter');
+        const counterDoc = await transaction.get(counterRef);
+        if (counterDoc.exists()) {
+          const data = counterDoc.data();
+          const availableNumbers: number[] = data.availableNumbers || [];
+          if (!availableNumbers.includes(sequenceToRelease)) {
+            availableNumbers.push(sequenceToRelease);
+            transaction.update(counterRef, { availableNumbers });
+          }
+        }
+      }
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to delete order and release number:", error);
+    return { success: false, error: 'Failed to delete order' };
   }
 }

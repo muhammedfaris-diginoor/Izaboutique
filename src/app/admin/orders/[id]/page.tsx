@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
 import OrderItemImage from '@/components/OrderItemImage';
+import { deleteOrderAtomic } from '@/actions/order';
 
 export default function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -54,9 +55,13 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
   const handleDeleteConfirm = async () => {
     setIsDeleting(true);
     try {
-      await deleteDoc(doc(db, 'orders', id));
-      alert("Order deleted successfully.");
-      router.push('/admin/orders');
+      const res = await deleteOrderAtomic(id, order?.orderNumber);
+      if (res.success) {
+        alert("Order deleted successfully.");
+        router.push('/admin/orders');
+      } else {
+        alert("Unable to delete this order. Please try again.");
+      }
     } catch (error) {
       console.error("Error deleting order:", error);
       alert("Unable to delete this order. Please try again.");

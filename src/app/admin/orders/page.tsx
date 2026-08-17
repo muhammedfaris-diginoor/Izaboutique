@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import OrderItemImage from '@/components/OrderItemImage';
 
 import { deleteDoc, doc } from 'firebase/firestore';
+import { deleteOrderAtomic } from '@/actions/order';
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -45,10 +46,14 @@ export default function AdminOrdersPage() {
     if (!orderToDelete) return;
     setIsDeleting(true);
     try {
-      await deleteDoc(doc(db, 'orders', orderToDelete.id));
-      setOrders(orders.filter(o => o.id !== orderToDelete.id));
-      alert("Order deleted successfully.");
-      setOrderToDelete(null);
+      const res = await deleteOrderAtomic(orderToDelete.id, orderToDelete.orderNumber);
+      if (res.success) {
+        setOrders(orders.filter(o => o.id !== orderToDelete.id));
+        alert("Order deleted successfully.");
+        setOrderToDelete(null);
+      } else {
+        alert("Unable to delete this order. Please try again.");
+      }
     } catch (error) {
       console.error("Error deleting order:", error);
       alert("Unable to delete this order. Please try again.");
