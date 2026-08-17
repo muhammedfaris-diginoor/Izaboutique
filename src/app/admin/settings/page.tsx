@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { db } from '@/firebase/firebase';
 import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from 'firebase/firestore';
-import { Plus, Edit2, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Plus, Edit2, Trash2, ArrowUp, ArrowDown, Database } from 'lucide-react';
+import Link from 'next/link';
 
 interface DeliveryZone {
   id: string;
@@ -477,6 +478,21 @@ export default function SettingsPage() {
 
   return (
     <div style={{ paddingBottom: '2rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', paddingBottom: '1.5rem', borderBottom: '1px solid #333' }}>
+        <div>
+          <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5', marginBottom: '0.5rem' }}>General Settings</h1>
+          <p style={{ color: '#aaa', fontSize: '0.95rem' }}>Manage advanced system configurations</p>
+        </div>
+        <Link 
+          href="/admin/settings/order-numbers"
+          className="admin-btn-outline"
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', borderRadius: '8px', border: '1px solid #C8A96B', color: '#C8A96B', textDecoration: 'none', fontWeight: 600 }}
+        >
+          <Database size={20} />
+          Order Number Management
+        </Link>
+      </div>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: 600, color: '#f5f5f5' }}>Delivery Methods</h1>
         <button 

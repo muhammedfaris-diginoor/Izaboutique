@@ -9,36 +9,46 @@ export async function createOrder(cart: CartItem[], checkoutData: CheckoutData) 
     
     // Generate order number via transaction
     const counterRef = doc(db, 'metadata', 'orderCounter');
-    const orderSequence = await runTransaction(db, async (transaction) => {
+    const orderData = await runTransaction(db, async (transaction) => {
       const counterDoc = await transaction.get(counterRef);
       let newCount = 1400; // Default start value
       
       if (counterDoc.exists()) {
         const data = counterDoc.data();
-        const availableNumbers: number[] = data.availableNumbers || [];
+        const availableNumbers: any[] = data.availableNumbers || [];
         
         if (availableNumbers.length > 0) {
-          // Sort ascending so we take the lowest available number
-          availableNumbers.sort((a, b) => a - b);
-          const reusedNumber = availableNumbers.shift()!;
+          // Sort ascending by sequence so we take the lowest available number
+          availableNumbers.sort((a, b) => {
+            const numA = typeof a === 'object' ? a.number : a;
+            const numB = typeof b === 'object' ? b.number : b;
+            return numA - numB;
+          });
+          const reusedItem = availableNumbers.shift()!;
           transaction.update(counterRef, { availableNumbers });
-          return reusedNumber;
+          
+          if (typeof reusedItem === 'object' && reusedItem.date && reusedItem.number) {
+            return { sequence: reusedItem.number, dateStr: reusedItem.date };
+          } else {
+            return { sequence: reusedItem as number, dateStr: null };
+          }
         } else {
           newCount = (data.count || 1400) + 1;
           transaction.update(counterRef, { count: newCount });
-          return newCount;
+          return { sequence: newCount, dateStr: null };
         }
       } else {
         transaction.set(counterRef, { count: newCount, availableNumbers: [] });
-        return newCount;
+        return { sequence: newCount, dateStr: null };
       }
     });
 
     const today = new Date();
-    const dateStr = today.getFullYear().toString() + 
+    const currentFallbackDateStr = today.getFullYear().toString() + 
                    (today.getMonth() + 1).toString().padStart(2, '0') + 
                    today.getDate().toString().padStart(2, '0');
-    const orderNumber = `IZA-${dateStr}-${orderSequence}`;
+    const finalDateStr = orderData.dateStr || currentFallbackDateStr;
+    const orderNumber = `IZA-${finalDateStr}-${orderData.sequence}`;
 
     // Calculate WhatsApp Message
     let msg = `*IZA BOUTIQUE ORDER*\n\n`;
@@ -184,10 +194,25 @@ export async function deleteOrderAtomic(orderId: string, orderNumber: string) {
   try {
     const parts = orderNumber ? orderNumber.split('-') : [];
     let sequenceToRelease: number | null = null;
+    let dateToRelease: string | null = null;
     if (parts.length === 3) {
+      dateToRelease = parts[1];
       const parsed = parseInt(parts[2], 10);
       if (!isNaN(parsed)) {
         sequenceToRelease = parsed;
+      }
+    }
+
+    // Safety check: before releasing, ensure no other order is using this exact orderNumber
+    if (sequenceToRelease !== null && dateToRelease) {
+      const { collection, getDocs, query, where } = await import('firebase/firestore');
+      const q = query(collection(db, 'orders'), where('orderNumber', '==', orderNumber));
+      const qs = await getDocs(q);
+      const otherOrders = qs.docs.filter(d => d.id !== orderId);
+      if (otherOrders.length > 0) {
+        // Collision exists. We must NOT release this sequence to the pool.
+        sequenceToRelease = null;
+        dateToRelease = null;
       }
     }
 
@@ -204,11 +229,18 @@ export async function deleteOrderAtomic(orderId: string, orderNumber: string) {
       const orderRef = doc(db, 'orders', orderId);
       transaction.delete(orderRef);
 
-      if (sequenceToRelease !== null && counterDoc && counterDoc.exists()) {
+      if (sequenceToRelease !== null && dateToRelease !== null && counterDoc && counterDoc.exists()) {
         const data = counterDoc.data();
-        const availableNumbers: number[] = data.availableNumbers || [];
-        if (!availableNumbers.includes(sequenceToRelease)) {
-          availableNumbers.push(sequenceToRelease);
+        const availableNumbers: any[] = data.availableNumbers || [];
+        
+        // Prevent duplicates in availableNumbers
+        const alreadyExists = availableNumbers.some(item => {
+          if (typeof item === 'object') return item.number === sequenceToRelease;
+          return item === sequenceToRelease;
+        });
+
+        if (!alreadyExists) {
+          availableNumbers.push({ date: dateToRelease, number: sequenceToRelease });
           transaction.update(counterRef, { availableNumbers });
         }
       }
