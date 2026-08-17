@@ -22,17 +22,37 @@ export default function SeedNewbornPage() {
       const newbornProducts = await scanNewbornProducts();
       addLog(`Found ${newbornProducts.length} images on disk.`);
 
-      addLog('Deleting old newborn products from database...');
+      addLog('Fetching existing newborn products from database...');
       const q = query(collection(db, 'products'), where('categoryId', '==', 'newborn'));
       const snapshot = await getDocs(q);
       
-      const deletePromises = snapshot.docs.map(doc => deleteDoc(doc.ref));
-      await Promise.all(deletePromises);
-      addLog(`Deleted ${deletePromises.length} old products.`);
+      const existingImages = new Set<string>();
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        if (data.images) {
+          try {
+            const imgs = typeof data.images === 'string' && data.images.trim().startsWith('[') 
+              ? JSON.parse(data.images) 
+              : [data.images];
+            if (imgs && imgs.length > 0) {
+              existingImages.add(imgs[0]);
+            }
+          } catch (e) {
+            existingImages.add(data.images);
+          }
+        }
+      });
+      addLog(`Found ${existingImages.size} existing newborn products in DB.`);
 
-      addLog('Adding new products...');
+      addLog('Identifying new products to add...');
       let added = 0;
       for (const item of newbornProducts) {
+        const imagePath = `/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}`;
+        
+        if (existingImages.has(imagePath)) {
+          continue; // Skip if already exists
+        }
+
         const productData = {
           name: `Newborn ${item.gender === 'boy' ? 'Boy' : 'Girl'} Dress ${item.id}`,
           description: `Beautiful traditional Nooluket dress for newborn ${item.gender}s.`,
@@ -40,7 +60,7 @@ export default function SeedNewbornPage() {
           categoryId: "newborn",
           categoryName: "Newborn Nooluket",
           gender: item.gender,
-          images: `["/Newborn_Nooluket/${item.gender === 'boy' ? 'Boys' : 'Girls'}/${item.file}"]`,
+          images: JSON.stringify([imagePath]),
           isAvailable: true,
           stock: 10,
           requiresMeasurements: false,
@@ -54,6 +74,7 @@ export default function SeedNewbornPage() {
       }
       
       addLog(`Successfully added ${added} new products!`);
+      if (added === 0) addLog('No new products found to add.');
       addLog('DONE! You can now visit the Newborn Category on the website.');
     } catch (err: any) {
       addLog(`ERROR: ${err.message}`);
@@ -64,15 +85,15 @@ export default function SeedNewbornPage() {
 
   return (
     <div style={{ padding: '2rem' }}>
-      <h1>Seed Newborn Products</h1>
-      <p>This will delete the old Newborn products from the database and add the new 33 Boy/Girl products based on the local folders.</p>
+      <h1>Sync Newborn Products</h1>
+      <p>This will scan the local folders and safely add any new products to the database without deleting your existing products or stocks.</p>
       
       <button 
         onClick={handleSeed}
         disabled={loading}
         style={{ padding: '0.75rem 1.5rem', background: '#333', color: 'white', border: 'none', cursor: 'pointer', marginTop: '1rem', borderRadius: '4px' }}
       >
-        {loading ? 'Processing...' : 'Start Upload to Database'}
+        {loading ? 'Processing...' : 'Sync Missing Products'}
       </button>
 
       <div style={{ marginTop: '2rem', background: '#f5f5f5', padding: '1rem', borderRadius: '4px', height: '400px', overflowY: 'auto', fontFamily: 'monospace' }}>
