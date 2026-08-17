@@ -18,45 +18,79 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
   const activeIndex = steps.findIndex(s => s.path === pathname);
 
   return (
-    <div className={`container mx-auto px-4 py-8 max-w-[1000px]`}>
+    <div className="container mx-auto px-4 py-8 md:py-12 max-w-[1000px]">
       {!isSuccess && (
         <>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-10 text-center" style={{ fontFamily: 'var(--font-serif)' }}>Checkout</h1>
+          <h1 className="text-[30px] md:text-[42px] font-semibold tracking-tight text-[#f5f5f5] mb-10 text-center" style={{ fontFamily: 'var(--font-serif)' }}>Checkout</h1>
           
-          <div className="flex justify-between items-start relative max-w-[500px] mx-auto mb-16 px-4">
-            {/* Connecting lines */}
-            <div className="absolute top-[16px] left-[15%] right-[15%] h-[2px] bg-[#333] z-0"></div>
-            
-            <div className="absolute top-[16px] left-[15%] h-[2px] bg-[#fbbf24] z-0 transition-all duration-300" style={{
-              width: activeIndex === 1 ? '35%' : activeIndex >= 2 ? '70%' : '0%'
-            }}></div>
-
-            {steps.map((step, index) => {
-              const isActive = activeIndex === index;
-              const isPast = activeIndex > index;
+          <div className="w-full max-w-[500px] mx-auto mb-16 relative">
+            <div className="grid grid-cols-[auto_1fr_auto_1fr_auto] items-start w-full">
               
-              return (
-                <div key={step.name} className="flex flex-col items-center relative z-10 w-24">
-                  <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center text-sm font-semibold mb-3 border-[2px]
-                    ${isPast 
-                      ? 'bg-[#fbbf24] border-[#fbbf24] text-black' 
-                      : isActive 
-                        ? 'bg-[#fbbf24] border-[#fbbf24] text-black' 
-                        : 'bg-[#141414] border-[#555] text-[#888]'
-                    }`}
-                  >
-                    {isPast ? (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    ) : (
-                      index + 1
-                    )}
-                  </div>
-                  <span className={`text-[11px] font-bold tracking-wider ${isActive || isPast ? 'text-[#fbbf24]' : 'text-[#888]'}`}>
-                    {step.name}
-                  </span>
+              {/* Step 1 */}
+              <div className="flex flex-col items-center w-[60px] md:w-[80px]">
+                <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center text-sm font-semibold mb-3 border-[2px] z-10
+                  ${activeIndex > 0 
+                    ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                    : activeIndex === 0 
+                      ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                      : 'bg-[#1f1f1f] border-[#333333] text-[#b8b8b8]'
+                  }`}
+                >
+                  {activeIndex > 0 ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  ) : 1}
                 </div>
-              );
-            })}
+                <span className={`text-[10px] md:text-[11px] font-bold tracking-wider text-center
+                  ${activeIndex >= 0 ? 'text-[#d4af5a]' : 'text-[#b8b8b8]'}`}>
+                  DELIVERY
+                </span>
+              </div>
+
+              {/* Line 1-2 */}
+              <div className="h-[2px] mt-[15px] w-full" style={{ backgroundColor: activeIndex >= 1 ? '#d4af5a' : '#333333' }}></div>
+
+              {/* Step 2 */}
+              <div className="flex flex-col items-center w-[60px] md:w-[80px]">
+                <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center text-sm font-semibold mb-3 border-[2px] z-10
+                  ${activeIndex > 1 
+                    ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                    : activeIndex === 1 
+                      ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                      : 'bg-[#1f1f1f] border-[#333333] text-[#b8b8b8]'
+                  }`}
+                >
+                  {activeIndex > 1 ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  ) : 2}
+                </div>
+                <span className={`text-[10px] md:text-[11px] font-bold tracking-wider text-center
+                  ${activeIndex >= 1 ? 'text-[#d4af5a]' : 'text-[#b8b8b8]'}`}>
+                  ADDRESS
+                </span>
+              </div>
+
+              {/* Line 2-3 */}
+              <div className="h-[2px] mt-[15px] w-full" style={{ backgroundColor: activeIndex >= 2 ? '#d4af5a' : '#333333' }}></div>
+
+              {/* Step 3 */}
+              <div className="flex flex-col items-center w-[60px] md:w-[80px]">
+                <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center text-sm font-semibold mb-3 border-[2px] z-10
+                  ${activeIndex > 2 
+                    ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                    : activeIndex === 2 
+                      ? 'bg-[#d4af5a] border-[#d4af5a] text-[#0b0b0b]' 
+                      : 'bg-[#1f1f1f] border-[#333333] text-[#b8b8b8]'
+                  }`}
+                >
+                  3
+                </div>
+                <span className={`text-[10px] md:text-[11px] font-bold tracking-wider text-center
+                  ${activeIndex >= 2 ? 'text-[#d4af5a]' : 'text-[#b8b8b8]'}`}>
+                  PREVIEW
+                </span>
+              </div>
+
+            </div>
           </div>
         </>
       )}

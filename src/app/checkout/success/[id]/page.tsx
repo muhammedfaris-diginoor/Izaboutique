@@ -41,18 +41,18 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
   return (
     <div className="w-full flex items-center justify-center pt-2 md:pt-6 pb-16">
       <div 
-        className="border border-[#333] rounded-[8px] md:rounded-[10px] bg-[#1a1a1a] p-[24px] md:p-[40px] w-[calc(100%-32px)] md:w-full mx-auto shadow-xl box-border flex flex-col items-start" 
-        style={{ maxWidth: '1000px' }}
+        className="border border-[#333333] rounded-[6px] md:rounded-[10px] bg-[#1f1f1f] p-[24px] md:p-[32px] w-[calc(100%-32px)] md:w-full mx-auto shadow-xl box-border flex flex-col items-start" 
+        style={{ maxWidth: '1100px', margin: '16px auto' }}
       >
         <div className="mb-5 md:mb-6">
-          <CheckCircle size={64} className="text-[#fbbf24]" strokeWidth={1.5} />
+          <CheckCircle size={60} className="text-[#d4af5a]" strokeWidth={1.5} />
         </div>
         
-        <h2 className="text-white text-[26px] md:text-[32px] mb-4 md:mb-5" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
+        <h2 className="text-[#f5f5f5] text-[26px] md:text-[32px] mb-4 md:mb-5" style={{ fontFamily: 'var(--font-serif)', letterSpacing: '0.02em' }}>
           Order Generated!
         </h2>
         
-        <p className="text-[#a1a1aa] text-[15px] md:text-[16px] leading-[1.6] mb-8 md:mb-10 max-w-[800px]">
+        <p className="text-[#b8b8b8] text-[15px] md:text-[16px] leading-[1.6] mb-8 md:mb-10 max-w-[800px]">
           Your order has been recorded. To complete the purchase, please confirm it via WhatsApp. We will provide payment details there.
         </p>
         
@@ -68,7 +68,7 @@ export default function OrderSuccessPage({ params }: { params: Promise<{ id: str
             fontWeight: '600', 
             borderRadius: '6px',
             textDecoration: 'none',
-            minHeight: '52px',
+            minHeight: '50px',
             fontSize: '15px',
             letterSpacing: '0.02em'
           }}
