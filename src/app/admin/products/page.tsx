@@ -54,10 +54,15 @@ export default function ProductsPage() {
     <div>
       <div className="header-actions">
         <h1 className="admin-page-title">Products</h1>
-        <Link href="/admin/products/new" className="btn btn-primary">
-          <Plus size={18} />
-          Add New Product
-        </Link>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <Link href="/admin/seed-newborn" className="btn btn-secondary">
+            Sync Newborn Products
+          </Link>
+          <Link href="/admin/products/new" className="btn btn-primary">
+            <Plus size={18} />
+            Add New Product
+          </Link>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
