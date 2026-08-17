@@ -64,6 +64,7 @@ export default function SeedNewbornPage() {
           isAvailable: true,
           stock: 10,
           requiresMeasurements: false,
+          customSizeEnabled: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         };

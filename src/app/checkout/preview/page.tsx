@@ -44,112 +44,405 @@ export default function PreviewPage() {
   const total = cartTotal + (checkoutData.deliveryCharge || 0);
 
   return (
-    <div className="w-full box-border">
-      
-      {/* HEADER */}
-      <div className="mb-8 md:mb-10 text-center md:text-left">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-2">Review Your Order</h2>
-        <p className="text-secondary text-sm md:text-base">Please verify your details before placing the order.</p>
-      </div>
+    <main className="w-full box-border" style={{ backgroundColor: '#000', minHeight: '100vh', paddingBottom: '60px' }}>
+      <style dangerouslySetInnerHTML={{ __html: `
+        .review-container {
+          max-width: 1180px;
+          margin: 0 auto;
+          padding: 20px;
+          color: #fff;
+          font-family: inherit;
+        }
 
-      {/* INFORMATION CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 w-full box-border">
+        .review-header {
+          text-align: center;
+          margin-bottom: 40px;
+        }
+
+        .review-title {
+          font-size: 32px;
+          font-weight: 700;
+          margin-bottom: 8px;
+          color: #fff;
+        }
+
+        .review-subtitle {
+          font-size: 16px;
+          color: #a3a3a3;
+        }
+
+        .review-card {
+          background-color: #1a1a1a;
+          border: 1px solid #333;
+          border-radius: 8px;
+          padding: 24px;
+        }
+
+        .review-card-title {
+          color: #d4af37;
+          font-size: 18px;
+          font-weight: 600;
+          text-transform: uppercase;
+          margin-bottom: 20px;
+          padding-bottom: 12px;
+          border-bottom: 1px solid #333;
+        }
+
+        .customer-delivery-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px;
+          margin-bottom: 24px;
+        }
+
+        .delivery-payment-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px;
+          margin-bottom: 32px;
+        }
+
+        .info-row {
+          display: flex;
+          flex-direction: column;
+          margin-bottom: 16px;
+        }
+
+        .info-row:last-child {
+          margin-bottom: 0;
+        }
+
+        .info-label {
+          color: #a3a3a3;
+          font-size: 14px;
+          margin-bottom: 4px;
+        }
+
+        .info-value {
+          color: #fff;
+          font-size: 16px;
+          font-weight: 500;
+        }
+
+        .order-summary-card {
+          margin-bottom: 32px;
+        }
+
+        .order-product {
+          display: grid;
+          grid-template-columns: 180px minmax(0, 1fr) 170px;
+          gap: 24px;
+          align-items: start;
+          border-bottom: 1px solid #333;
+          padding-bottom: 24px;
+          margin-bottom: 24px;
+        }
+
+        .order-product:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+          margin-bottom: 0;
+        }
+
+        .product-image-box {
+          width: 180px;
+          height: 220px;
+          border-radius: 8px;
+          overflow: hidden;
+          background-color: #262626;
+        }
+
+        .product-image-box img, .product-image-box > div {
+          width: 100% !important;
+          height: 100% !important;
+          object-fit: cover !important;
+        }
+
+        .product-info-col {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .product-name {
+          font-size: 20px;
+          font-weight: 700;
+          color: #fff;
+        }
+
+        .product-detail-row {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .product-price-col {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .price-item {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .summary-total {
+          margin-top: 32px;
+          border-top: 1px solid #333;
+          padding-top: 24px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 12px;
+        }
+
+        .summary-row {
+          display: flex;
+          justify-content: space-between;
+          width: 100%;
+          max-width: 300px;
+        }
+
+        .summary-label {
+          color: #a3a3a3;
+          font-size: 16px;
+        }
+
+        .summary-value {
+          color: #fff;
+          font-size: 16px;
+        }
+
+        .summary-row.total-row {
+          margin-top: 8px;
+          padding-top: 16px;
+          border-top: 1px solid #333;
+        }
+
+        .summary-row.total-row .summary-label {
+          font-size: 20px;
+          font-weight: 700;
+          color: #fff;
+        }
+
+        .summary-row.total-row .summary-value {
+          font-size: 24px;
+          font-weight: 700;
+          color: #d4af37;
+        }
+
+        .action-buttons {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-top: 40px;
+        }
+
+        .back-button {
+          padding: 16px 32px;
+          border: 1px solid #555;
+          border-radius: 6px;
+          background: transparent;
+          color: #fff;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+          background-color: #262626;
+        }
+
+        .place-order-button {
+          padding: 16px 40px;
+          border-radius: 6px;
+          background-color: #d4af37;
+          color: #000;
+          font-size: 16px;
+          font-weight: 700;
+          border: none;
+          cursor: pointer;
+          transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .place-order-button:active {
+          transform: scale(0.98);
+        }
+
+        .place-order-button:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
+        /* RESPONSIVE TABLET */
+        @media (max-width: 1023px) {
+          .review-title { font-size: 28px; }
+          .order-product {
+            grid-template-columns: 150px minmax(0, 1fr) 140px;
+            gap: 20px;
+          }
+          .product-image-box {
+            width: 150px;
+            height: 190px;
+          }
+        }
+
+        /* RESPONSIVE MOBILE */
+        @media (max-width: 767px) {
+          .review-title { font-size: 24px; }
+          .customer-delivery-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+          }
+          .delivery-payment-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+          }
+          .order-product {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          }
+          .product-image-box {
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+            aspect-ratio: 4 / 5;
+            margin: 0 auto;
+          }
+          .product-info-col {
+            align-items: center;
+            text-align: center;
+          }
+          .product-price-col {
+            align-items: center;
+            text-align: center;
+            border-top: 1px solid #333;
+            padding-top: 16px;
+            gap: 12px;
+          }
+          .summary-total {
+            align-items: stretch;
+          }
+          .summary-row {
+            max-width: 100%;
+          }
+          .action-buttons {
+            flex-direction: row;
+            gap: 16px;
+          }
+          .back-button, .place-order-button {
+            flex: 1;
+            padding: 16px 0;
+            text-align: center;
+          }
+        }
+      `}} />
+
+      <div className="review-container">
         
-        {/* Customer Details */}
-        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
-          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
-            Customer Details
-          </h3>
-          <div className="flex flex-col gap-4">
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Name</div>
-              <div className="text-white font-medium">{checkoutData.address?.name}</div>
+        {/* HEADER */}
+        <div className="review-header">
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', color: '#d4af37' }}>
+            <Eye size={48} strokeWidth={1.5} />
+          </div>
+          <h2 className="review-title">Review Your Order</h2>
+          <p className="review-subtitle">Please verify your details before placing the order.</p>
+        </div>
+
+        {/* CUSTOMER & DELIVERY ADDRESS */}
+        <div className="customer-delivery-grid">
+          
+          <div className="review-card">
+            <div className="review-card-title">Customer Details</div>
+            
+            <div className="info-row">
+              <div className="info-label">Name</div>
+              <div className="info-value">{checkoutData.address?.name}</div>
             </div>
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Phone</div>
-              <div className="text-white font-medium">{checkoutData.address?.phone}</div>
+            
+            <div className="info-row">
+              <div className="info-label">Phone</div>
+              <div className="info-value">{checkoutData.address?.phone}</div>
+            </div>
+          </div>
+
+          <div className="review-card">
+            <div className="review-card-title">Delivery Address</div>
+            
+            <div className="info-row">
+              <div className="info-label">Address</div>
+              <div className="info-value" style={{ lineHeight: 1.5 }}>{checkoutData.address?.address}</div>
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div className="info-row">
+                <div className="info-label">City / Town</div>
+                <div className="info-value">{checkoutData.address?.city}</div>
+              </div>
+              <div className="info-row">
+                <div className="info-label">District</div>
+                <div className="info-value">{checkoutData.address?.district}</div>
+              </div>
+              <div className="info-row">
+                <div className="info-label">State</div>
+                <div className="info-value">{checkoutData.address?.state}</div>
+              </div>
+              <div className="info-row">
+                <div className="info-label">Pincode</div>
+                <div className="info-value">{checkoutData.address?.pincode}</div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Delivery Address */}
-        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
-          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
-            Delivery Address
-          </h3>
-          <div className="flex flex-col gap-3 text-white text-sm leading-relaxed" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Address</div>
-              <div>{checkoutData.address?.address}</div>
+        {/* DELIVERY & PAYMENT DETAILS */}
+        <div className="delivery-payment-grid">
+          
+          <div className="review-card">
+            <div className="review-card-title">Delivery Details</div>
+            
+            <div className="info-row">
+              <div className="info-label">Method</div>
+              <div className="info-value">{checkoutData.deliveryMethod}</div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <div className="text-secondary text-xs uppercase tracking-wider mb-1">City / Town</div>
-                <div>{checkoutData.address?.city}</div>
-              </div>
-              <div>
-                <div className="text-secondary text-xs uppercase tracking-wider mb-1">District</div>
-                <div className="uppercase">{checkoutData.address?.district}</div>
-              </div>
-              <div>
-                <div className="text-secondary text-xs uppercase tracking-wider mb-1">State</div>
-                <div>{checkoutData.address?.state}</div>
-              </div>
-              <div>
-                <div className="text-secondary text-xs uppercase tracking-wider mb-1">Pincode</div>
-                <div>{checkoutData.address?.pincode}</div>
-              </div>
+            
+            <div className="info-row">
+              <div className="info-label">Zone</div>
+              <div className="info-value">{checkoutData.deliveryZoneName || 'N/A'}</div>
+            </div>
+            
+            <div className="info-row">
+              <div className="info-label">Charge</div>
+              <div className="info-value">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
+            </div>
+          </div>
+
+          <div className="review-card">
+            <div className="review-card-title">Payment Details</div>
+            
+            <div className="info-row">
+              <div className="info-label">Method</div>
+              <div className="info-value">{checkoutData.paymentMethodName || 'Not Selected'}</div>
             </div>
           </div>
         </div>
 
-        {/* Delivery & Payment Details */}
-        <div className="card p-6 border border-border/50 rounded-xl bg-[#141414] flex flex-col w-full box-border">
-          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
-            Delivery Details
-          </h3>
-          <div className="flex flex-col gap-4 mb-6">
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Method</div>
-              <div className="text-white font-medium">{checkoutData.deliveryMethod}</div>
-            </div>
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Zone</div>
-              <div className="text-white font-medium">{checkoutData.deliveryZoneName || 'N/A'}</div>
-            </div>
-            <div>
-              <div className="text-secondary text-xs uppercase tracking-wider mb-1">Charge</div>
-              <div className="text-white font-medium">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
-            </div>
+        {/* ORDER SUMMARY */}
+        <div className="review-card order-summary-card">
+          <div className="review-card-title" style={{ fontSize: '20px', color: '#fff', borderBottom: 'none' }}>
+            🛍 Order Summary
           </div>
           
-          <h3 className="text-[#fbbf24] text-base mb-4 font-medium tracking-wide border-b border-border/30 pb-3">
-            Payment Details
-          </h3>
           <div>
-            <div className="text-secondary text-xs uppercase tracking-wider mb-1">Method</div>
-            <div className="text-white font-medium">{checkoutData.paymentMethodName || 'Not Selected'}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* ORDER SUMMARY */}
-      <div className="card border border-border/50 rounded-xl bg-[#141414] overflow-hidden mb-8 w-full box-border">
-        <div className="p-6 border-b border-border/30">
-          <h3 className="text-[#fbbf24] text-lg font-medium tracking-wide">
-            Order Summary
-          </h3>
-        </div>
-        
-        <div className="p-6 flex flex-col gap-6">
-          
-          {/* Products List */}
-          <div className="flex flex-col gap-6 border-b border-border/30 pb-6">
             {cart.map((item: any, i: number) => {
               let unitPrice = Number(item.product.price);
-              let extraCharge = 0;
               if (item.size === '8 month - 1 year') {
-                extraCharge = 100;
                 unitPrice -= 100;
               }
               const finalProductPrice = (Number(item.product.price) * item.quantity).toFixed(2);
@@ -161,45 +454,44 @@ export default function PreviewPage() {
               };
               
               return (
-                <div key={item.cartId || i} className="grid grid-cols-1 md:grid-cols-[150px_1fr] lg:grid-cols-[180px_1fr_160px] gap-6 w-full pb-6 border-b border-border/30 last:border-0 last:pb-0">
-                  {/* Product Image */}
-                  <div className="w-[110px] h-[140px] md:w-[150px] md:h-[190px] lg:w-[180px] lg:h-[220px] shrink-0 mx-auto md:mx-0 relative rounded-lg overflow-hidden bg-[#262626]">
+                <div key={item.cartId || i} className="order-product">
+                  
+                  {/* PRODUCT IMAGE */}
+                  <div className="product-image-box">
                     <OrderItemImage item={imageItem} size="large" />
                   </div>
                   
-                  {/* Product Details */}
-                  <div className="flex flex-col text-sm md:text-base justify-center text-center md:text-left">
-                    <h4 className="font-bold text-white mb-4 text-base md:text-lg">{item.product.name}</h4>
+                  {/* PRODUCT INFORMATION */}
+                  <div className="product-info-col">
+                    <div className="product-name">{item.product.name}</div>
                     
-                    <div className="flex flex-col gap-2 mx-auto md:mx-0">
-                      {item.size && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-secondary w-24">Size:</span>
-                          <span className="text-white">{item.size}</span>
-                        </div>
-                      )}
-                      {item.babyWeight && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-secondary w-24">Baby Weight:</span>
-                          <span className="text-white">{item.babyWeight}kg</span>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="text-secondary w-24">Quantity:</span>
-                        <span className="text-white font-medium">{item.quantity}</span>
+                    {item.size && (
+                      <div className="product-detail-row">
+                        <div className="info-label" style={{ marginBottom: 2 }}>Selected Baby Size</div>
+                        <div className="info-value">{item.size}</div>
                       </div>
+                    )}
+                    {item.babyWeight && (
+                      <div className="product-detail-row">
+                        <div className="info-label" style={{ marginBottom: 2 }}>Baby Weight</div>
+                        <div className="info-value">{item.babyWeight}kg</div>
+                      </div>
+                    )}
+                    <div className="product-detail-row">
+                      <div className="info-label" style={{ marginBottom: 2 }}>Quantity</div>
+                      <div className="info-value">{item.quantity}</div>
                     </div>
                   </div>
 
-                  {/* Product Price */}
-                  <div className="flex flex-col gap-2 justify-center text-center lg:text-right text-sm md:text-base mt-4 lg:mt-0">
-                    <div className="flex lg:flex-col items-center lg:items-end justify-center lg:justify-start gap-2">
-                      <span className="text-secondary lg:mb-1">Unit Price:</span>
-                      <span className="text-white">₹{unitPrice.toFixed(2)}</span>
+                  {/* PRICE INFORMATION */}
+                  <div className="product-price-col">
+                    <div className="price-item">
+                      <div className="info-label">Unit Price</div>
+                      <div className="info-value">₹{unitPrice.toFixed(2)}</div>
                     </div>
-                    <div className="flex lg:flex-col items-center lg:items-end justify-center lg:justify-start gap-2 mt-2 lg:mt-4">
-                      <span className="text-secondary lg:mb-1">Final Price:</span>
-                      <span className="text-white font-bold">₹{finalProductPrice}</span>
+                    <div className="price-item">
+                      <div className="info-label">Final Price</div>
+                      <div className="info-value" style={{ color: '#d4af37', fontWeight: 700, fontSize: '18px' }}>₹{finalProductPrice}</div>
                     </div>
                   </div>
                 </div>
@@ -207,63 +499,43 @@ export default function PreviewPage() {
             })}
           </div>
 
-          {/* Price Summary */}
-          <div className="flex justify-end w-full">
-            <div className="w-full md:w-[350px] flex flex-col gap-3 text-sm md:text-base">
-              <div className="flex justify-between items-center text-secondary">
-                <span>Subtotal</span>
-                <span className="text-white">₹{Number(cartTotal).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center text-secondary">
-                <span>Delivery Charge</span>
-                <span className="text-white">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center border-t border-border/30 pt-4 mt-2">
-                <span className="text-xl font-bold text-white">Total</span>
-                <span className="text-2xl font-bold text-[#fbbf24]">₹{total.toFixed(2)}</span>
-              </div>
+          {/* TOTAL SUMMARY */}
+          <div className="summary-total">
+            <div className="summary-row">
+              <div className="summary-label">Subtotal</div>
+              <div className="summary-value">₹{Number(cartTotal).toFixed(2)}</div>
+            </div>
+            <div className="summary-row">
+              <div className="summary-label">Delivery Charge</div>
+              <div className="summary-value">₹{Number(checkoutData.deliveryCharge || 0).toFixed(2)}</div>
+            </div>
+            <div className="summary-row total-row">
+              <div className="summary-label">TOTAL</div>
+              <div className="summary-value">₹{total.toFixed(2)}</div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ACTIONS */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4 w-full mb-8">
-        <button 
-          onClick={() => router.push('/checkout/payment')} 
-          disabled={isSubmitting}
-          className="flex items-center justify-center w-full sm:w-[200px] text-white border border-border/50 bg-[#141414] hover:bg-[#1a1a1a] transition-colors"
-          style={{ 
-            padding: '1rem', 
-            fontSize: '1rem', 
-            fontWeight: '600', 
-            borderRadius: '8px',
-            minHeight: '50px',
-            opacity: isSubmitting ? 0.5 : 1
-          }}
-        >
-          ← BACK
-        </button>
-        <button 
-          onClick={handleConfirm} 
-          disabled={isSubmitting} 
-          className="flex items-center justify-center w-full sm:w-[250px] transition-transform active:scale-95"
-          style={{ 
-            backgroundColor: '#fbbf24',
-            color: '#000', 
-            padding: '1rem', 
-            fontSize: '1.1rem', 
-            fontWeight: '700', 
-            borderRadius: '8px',
-            minHeight: '50px',
-            opacity: isSubmitting ? 0.7 : 1,
-            cursor: isSubmitting ? 'not-allowed' : 'pointer'
-          }}
-        >
-          {isSubmitting ? 'PROCESSING...' : 'PLACE ORDER'}
-        </button>
-      </div>
+        {/* BUTTONS */}
+        <div className="action-buttons">
+          <button 
+            onClick={() => router.push('/checkout/payment')} 
+            disabled={isSubmitting}
+            className="back-button"
+            style={{ opacity: isSubmitting ? 0.5 : 1 }}
+          >
+            ← BACK
+          </button>
+          <button 
+            onClick={handleConfirm} 
+            disabled={isSubmitting} 
+            className="place-order-button"
+          >
+            {isSubmitting ? 'PROCESSING...' : 'PLACE ORDER'}
+          </button>
+        </div>
 
-    </div>
+      </div>
+    </main>
   );
 }
