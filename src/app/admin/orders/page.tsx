@@ -6,9 +6,13 @@ import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import OrderItemImage from '@/components/OrderItemImage';
 
+import { deleteDoc, doc } from 'firebase/firestore';
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [orderToDelete, setOrderToDelete] = useState<any | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     async function fetchOrders() {
@@ -35,6 +39,22 @@ export default function AdminOrdersPage() {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
     }).format(date);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!orderToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'orders', orderToDelete.id));
+      setOrders(orders.filter(o => o.id !== orderToDelete.id));
+      alert("Order deleted successfully.");
+      setOrderToDelete(null);
+    } catch (error) {
+      console.error("Error deleting order:", error);
+      alert("Unable to delete this order. Please try again.");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -92,9 +112,18 @@ export default function AdminOrdersPage() {
                   </td>
                   <td>₹{Number(order.total).toFixed(2)}</td>
                   <td>
-                    <Link href={`/admin/orders/${order.id}`} className="btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>
-                      View / Edit
-                    </Link>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <Link href={`/admin/orders/${order.id}`} className="btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>
+                        View Details
+                      </Link>
+                      <button 
+                        onClick={() => setOrderToDelete(order)}
+                        className="btn-outline" 
+                        style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem', color: '#ef4444', borderColor: '#ef4444' }}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -102,6 +131,35 @@ export default function AdminOrdersPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {orderToDelete && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ background: '#1a1a1a', padding: '2rem', borderRadius: '8px', maxWidth: '400px', border: '1px solid #333' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '1rem', color: '#fff', fontSize: '1.25rem' }}>Delete this order?</h3>
+            <p style={{ color: '#ccc', marginBottom: '2rem', lineHeight: 1.5 }}>
+              This action cannot be undone. The complete order record will be permanently removed.
+            </p>
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => setOrderToDelete(null)}
+                disabled={isDeleting}
+                className="btn-secondary"
+                style={{ padding: '0.5rem 1rem', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting}
+                style={{ padding: '0.5rem 1rem', background: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Order'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

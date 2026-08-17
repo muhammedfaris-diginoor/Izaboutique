@@ -14,11 +14,19 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
     
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'izaboutique@gmail.com';
+    }
+    
     match /orders/{order} {
-      // Users can only read/write their own orders
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-      // Admins can read all orders
-      allow read, write: if request.auth != null; // Temporary for testing
+      // Admins can read, update, delete all orders
+      allow read, update, delete: if isAdmin();
+      
+      // Customers can create orders if they are authenticated
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      
+      // Customers can read or update their own orders
+      allow read, update: if request.auth != null && resource.data.userId == request.auth.uid;
     }
     
     match /users/{userId} {
