@@ -8,10 +8,6 @@ import './checkout.css';
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   
-  if (pathname.includes('/success')) {
-    return <>{children}</>;
-  }
-  
   const steps = [
     { name: 'Address', path: '/checkout/address' },
     { name: 'Delivery', path: '/checkout/delivery' },
@@ -19,16 +15,18 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
     { name: 'Preview', path: '/checkout/preview' }
   ];
 
-  const isPreview = pathname === '/checkout/preview';
+  const isSuccess = pathname.includes('/success');
+  const isWide = pathname === '/checkout/preview' || isSuccess;
 
   return (
-    <div className={`container mx-auto px-4 py-8 ${isPreview ? 'max-w-[1100px]' : 'max-w-[800px]'}`}>
-      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-8 text-center">Checkout</h1>
+    <div className={`container mx-auto px-4 py-8 ${isWide ? 'max-w-[1100px]' : 'max-w-[800px]'}`}>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-8 text-center" style={{ fontFamily: 'var(--font-serif)' }}>Checkout</h1>
       
       <div className="checkout-stepper">
         {steps.map((step, index) => {
-          const isActive = pathname === step.path;
-          const isPast = steps.findIndex(s => s.path === pathname) > index;
+          const isLastStep = index === steps.length - 1;
+          const isActive = pathname === step.path || (isSuccess && isLastStep);
+          const isPast = (isSuccess && !isLastStep) || steps.findIndex(s => s.path === pathname) > index;
           return (
             <div key={step.name} className={`step ${isActive ? 'active' : ''} ${isPast ? 'past' : ''}`}>
               <div className="step-circle">{index + 1}</div>
@@ -38,7 +36,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
         })}
       </div>
 
-      <div className={isPreview ? '' : 'checkout-content'}>
+      <div className={isWide ? '' : 'checkout-content'}>
         {children}
       </div>
     </div>
